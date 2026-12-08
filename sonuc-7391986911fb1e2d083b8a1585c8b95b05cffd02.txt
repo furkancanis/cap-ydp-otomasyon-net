@@ -1,0 +1,83 @@
+===== DERLEME =====
+    0 Error(s)
+    0 Warning(s)
+Build succeeded.
+===== BAŞLATMA =====
+{"durum":"ok","veritabani":"pgsql","surum":"1.0.0","platform":".NET 8.0.34"}===== DUMAN TESTİ =====
+smoke fails: 0
+===== İŞ AKIŞI VE SIZMA TESTLERİ =====
+PASS Kabul dönemi boşken öğrenci eklenemez
+PASS Öğrenci eklendi, geçici şifre üretildi
+PASS Geçici şifreyle girişte şifre değiştirme zorunlu
+PASS Zayıf şifre reddedilir
+PASS Şifre değiştirildi
+PASS Öğrenci PDF yükleyebilir
+PASS Öğrenci dönem dersi girer (onay bekliyor)
+PASS Serbest metinle ders uydurulamaz
+PASS Koordinatör dönem dersini onaylar
+PASS Onaylanan kayıt kilitlidir (öğrenci geri çekemez)
+PASS Transkript yüklenmeden not onaya gönderilemez
+PASS Transkript sonrası not onaya gönderildi
+PASS Not onayı sonrası ders 'Geçti' oldu
+PASS Gerekçesiz düzeltme reddedilir
+PASS Düzeltme eski/yeni değerle işlem kaydında
+PASS XSS: mesaj içeriği kaçışlanır
+PASS Koordinatöre yeni mesaj bildirimi
+PASS GANO 2,60 -> ÇAP eşik uyarısı üretildi
+PASS CSRF belirteci olmadan POST reddedilir (419)
+PASS SQL enjeksiyonu ile giriş yapılamaz
+PASS Arama parametresinde SQL enjeksiyonu etkisiz
+PASS IDOR: başka öğrencinin belgesi 404
+PASS Öğrenci koordinatör sayfasına erişemez (403)
+PASS Öğrenci koordinatör işlemi (POST) yapamaz
+PASS Bölüm başkanı hiçbir şeyi değiştiremez (403)
+PASS Bölüm başkanı işlem kaydını görür
+PASS Girişsiz erişim girişe yönlenir
+PASS PHP kodu .pdf uzantısıyla yüklenemez
+PASS Çift uzantı (x.php.pdf) reddedilir
+PASS İzin verilmeyen tür (.exe) reddedilir
+PASS JavaScript içeren PDF reddedilir
+PASS Bozuk (yarım) PDF reddedilir
+PASS Bozuk PNG reddedilir
+PASS 6 MB dosya boyut sınırına takılır
+PASS CSP başlığı var
+PASS X-Frame-Options DENY
+PASS nosniff
+PASS Oturum çerezi HttpOnly + SameSite
+PASS Girişte oturum kimliği yenilenir (session fixation)
+PASS 5 hatalı denemeden sonra hesap kilitlenir
+PASS Açık yönlendirme engellenir
+PASS Belge silme uç noktası yok
+
+42/42 test geçti
+===== YÖNETİM TESTLERİ =====
+PASS Yeni kural sürümü oluşturuldu
+PASS Eski sürüm arşivde duruyor
+PASS Geçersiz kural değeri reddedilir
+PASS Kataloğa ders eklendi
+PASS Aynı kod ikinci kez eklenemez
+PASS Ders talebi kabul edilip kataloğa eklendi
+PASS Dönem eklendi
+PASS Kayıt silme kararı verildi, durum değişti
+PASS YDP öğrencisine mezuniyet kararı verilemez
+PASS CSV: 1 eklendi 1 hata
+PASS Personel hesabı oluşturuldu
+PASS Ayarlar kaydedildi
+PASS Tehlikeli uzantı ayarı reddedilir
+PASS Boş toplu onay uyarı verir
+PASS Toplu kural kontrolü
+15/15
+===== UYGULAMA GÜNLÜĞÜ (son 120 satır) =====
+warn: Microsoft.AspNetCore.DataProtection.KeyManagement.XmlKeyManager[35]
+      No XML encryptor configured. Key {fe89b15d-7110-4bf0-aff1-cdf7f46957e1} may be persisted to storage in unencrypted form.
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://127.0.0.1:8080
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Production
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: /home/runner/work/cap-ydp-otomasyon-net/cap-ydp-otomasyon-net
+===== ÖZET =====
+commit: 7391986911fb1e2d083b8a1585c8b95b05cffd02
+PASS: 57  FAIL: 0
