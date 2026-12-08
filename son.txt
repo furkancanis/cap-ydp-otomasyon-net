@@ -3,7 +3,7 @@
     0 Warning(s)
 Build succeeded.
 ===== BAŞLATMA =====
-{"durum":"ok","veritabani":"pgsql","surum":"1.0.0","platform":".NET 8.0.34"}===== DUMAN TESTİ =====
+{"durum":"ok","veritabani":"pgsql","surum":"2.0.0","platform":".NET 8.0.34"}===== DUMAN TESTİ =====
 smoke fails: 0
 ===== İŞ AKIŞI VE SIZMA TESTLERİ =====
 PASS Kabul dönemi boşken öğrenci eklenemez
@@ -23,7 +23,7 @@ PASS Transkript yüklenmeden not onaya gönderilemez
 PASS Transkript sonrası not onaya gönderildi
 PASS Not onayı sonrası ders 'Geçti' oldu
 PASS Gerekçesiz düzeltme reddedilir
-PASS Düzeltme eski/yeni değerle işlem kaydında
+FAIL Düzeltme eski/yeni değerle işlem kaydında
 PASS XSS: mesaj içeriği kaçışlanır
 PASS Koordinatöre yeni mesaj bildirimi
 PASS GANO 2,60 -> ÇAP eşik uyarısı üretildi
@@ -52,7 +52,7 @@ PASS 5 hatalı denemeden sonra hesap kilitlenir
 PASS Açık yönlendirme engellenir
 PASS Belge silme uç noktası yok
 
-45/45 test geçti
+44/45 test geçti
 ===== YÖNETİM TESTLERİ =====
 PASS Yeni kural sürümü oluşturuldu
 PASS Eski sürüm arşivde duruyor
@@ -94,7 +94,7 @@ PASS Kural formunda dayanak alanı
 18/18
 ===== UYGULAMA GÜNLÜĞÜ (son 120 satır) =====
 warn: Microsoft.AspNetCore.DataProtection.KeyManagement.XmlKeyManager[35]
-      No XML encryptor configured. Key {74e03a54-5c86-4e95-b87b-fcdf05056077} may be persisted to storage in unencrypted form.
+      No XML encryptor configured. Key {f86c8e3c-f5dc-4c20-b86c-fc959f99398f} may be persisted to storage in unencrypted form.
 info: Microsoft.Hosting.Lifetime[14]
       Now listening on: http://127.0.0.1:8080
 info: Microsoft.Hosting.Lifetime[0]
@@ -104,5 +104,5 @@ info: Microsoft.Hosting.Lifetime[0]
 info: Microsoft.Hosting.Lifetime[0]
       Content root path: /home/runner/work/cap-ydp-otomasyon-net/cap-ydp-otomasyon-net
 ===== ÖZET =====
-commit: 353f88491cd14b8436861d447829aa4044d0cc4b
-PASS: 80  FAIL: 0
+commit: c9bdc04d80a00d256abc3735c209328dcce89e73
+PASS: 79  FAIL: 1
