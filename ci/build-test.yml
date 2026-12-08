@@ -1,9 +1,14 @@
-# Her push'ta: derle, PostgreSQL ile çalıştır, tüm iş akışı ve güvenlik testlerini koş
+# Her push'ta: derle, geçici PostgreSQL ile çalıştır, tüm iş akışı ve güvenlik testlerini koş.
+# Sonuç dosyası "ci-results" dalına sonuc-<commit>.txt olarak yazılır (gonder.bat oradan okur).
+# Not: GitHub yalnızca .github/workflows/ altındaki dosyayı çalıştırır; gonder.bat bu dosyayı oraya kopyalar.
 name: build-and-test
 on:
   push:
-  pull_request:
+    branches: [main]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   test:
@@ -23,23 +28,71 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: "8.0.x"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
       - name: Derle
-        run: dotnet build CapYdp.csproj -c Release
+        id: build
+        run: |
+          echo "===== DERLEME =====" >> results.txt
+          st=0
+          dotnet build CapYdp.csproj -c Release -nologo > build.log 2>&1 || st=$?
+          grep -E ": error |Build succeeded|Error\(s\)|Warning\(s\)" build.log | sort -u >> results.txt || true
+          cat build.log | tail -n 5
+          exit $st
+
       - name: Uygulamayı başlat
+        id: run
         env:
           DATABASE_URL: postgres://cap:cap@localhost:5432/capdb
           ASPNETCORE_URLS: http://127.0.0.1:8080
           ASPNETCORE_ENVIRONMENT: Production
         run: |
+          echo "===== BAŞLATMA =====" >> results.txt
           nohup dotnet bin/Release/net8.0/CapYdp.dll > app.log 2>&1 &
           for i in $(seq 1 60); do curl -sf http://127.0.0.1:8080/saglik && break; sleep 2; done
-          curl -sf http://127.0.0.1:8080/saglik
-      - name: Testler
+          curl -sf http://127.0.0.1:8080/saglik | tee -a results.txt
+
+      - name: Test araçlarını kur
+        run: pip install -q requests
+
+      - name: Duman testi (tüm sayfalar, 3 rol)
+        if: always() && steps.run.outcome == 'success'
         run: |
-          pip install requests
-          python3 tests/smoke.py http://127.0.0.1:8080
-          python3 tests/security_and_flow.py http://127.0.0.1:8080
-          python3 tests/admin_flow.py http://127.0.0.1:8080
-      - name: Uygulama günlüğü
+          set -o pipefail
+          echo "===== DUMAN TESTİ =====" >> results.txt
+          python3 tests/smoke.py http://127.0.0.1:8080 2>&1 | tee -a results.txt
+
+      - name: İş akışı ve sızma testleri
+        if: always() && steps.run.outcome == 'success'
+        run: |
+          set -o pipefail
+          echo "===== İŞ AKIŞI VE SIZMA TESTLERİ =====" >> results.txt
+          python3 tests/security_and_flow.py http://127.0.0.1:8080 2>&1 | tee -a results.txt
+
+      - name: Yönetim testleri
+        if: always() && steps.run.outcome == 'success'
+        run: |
+          set -o pipefail
+          echo "===== YÖNETİM TESTLERİ =====" >> results.txt
+          python3 tests/admin_flow.py http://127.0.0.1:8080 2>&1 | tee -a results.txt
+
+      - name: Sonuçları yayınla
         if: always()
-        run: tail -n 200 app.log
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "===== UYGULAMA GÜNLÜĞÜ (son 120 satır) =====" >> results.txt
+          tail -n 120 app.log >> results.txt 2>/dev/null || true
+          echo "===== ÖZET =====" >> results.txt
+          echo "commit: $GITHUB_SHA" >> results.txt
+          echo "PASS: $(grep -c '^PASS' results.txt)  FAIL: $(grep -c '^FAIL' results.txt)" >> results.txt
+          REPO="https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          cd /tmp
+          if git clone -q --depth 1 --branch ci-results "$REPO" res 2>/dev/null; then cd res; else
+            mkdir res && cd res && git init -q && git checkout -q -b ci-results && git remote add origin "$REPO"; fi
+          cp "$GITHUB_WORKSPACE/results.txt" "sonuc-${GITHUB_SHA}.txt"
+          cp "$GITHUB_WORKSPACE/results.txt" son.txt
+          git config user.name "ci"; git config user.email "ci@users.noreply.github.com"
+          git add -A && git commit -q -m "CI sonucu ${GITHUB_SHA}" && git push -q origin ci-results

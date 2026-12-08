@@ -4,3 +4,7 @@ obj/
 *.user
 tests/__pycache__/
 appsettings.Local.json
+ci-sonuc.txt
+build-yerel.txt
+commit-mesaji.txt
+ci-tmp.txt
