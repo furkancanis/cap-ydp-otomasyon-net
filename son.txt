@@ -10,6 +10,9 @@ PASS Kabul dönemi boşken öğrenci eklenemez
 PASS Öğrenci eklendi, geçici şifre üretildi
 PASS Geçici şifreyle girişte şifre değiştirme zorunlu
 PASS Zayıf şifre reddedilir
+PASS Yaygın şifre reddedilir
+PASS Kullanıcı adını içeren şifre reddedilir
+PASS Ardışık dizi içeren şifre reddedilir
 PASS Şifre değiştirildi
 PASS Öğrenci PDF yükleyebilir
 PASS Öğrenci dönem dersi girer (onay bekliyor)
@@ -49,7 +52,7 @@ PASS 5 hatalı denemeden sonra hesap kilitlenir
 PASS Açık yönlendirme engellenir
 PASS Belge silme uç noktası yok
 
-42/42 test geçti
+45/45 test geçti
 ===== YÖNETİM TESTLERİ =====
 PASS Yeni kural sürümü oluşturuldu
 PASS Eski sürüm arşivde duruyor
@@ -89,7 +92,7 @@ PASS Kural formunda dayanak alanı
 18/18
 ===== UYGULAMA GÜNLÜĞÜ (son 120 satır) =====
 warn: Microsoft.AspNetCore.DataProtection.KeyManagement.XmlKeyManager[35]
-      No XML encryptor configured. Key {df273352-13ee-4524-bb1f-c8c81906976e} may be persisted to storage in unencrypted form.
+      No XML encryptor configured. Key {ebbeb56d-ef02-482f-ac33-1f538c028061} may be persisted to storage in unencrypted form.
 info: Microsoft.Hosting.Lifetime[14]
       Now listening on: http://127.0.0.1:8080
 info: Microsoft.Hosting.Lifetime[0]
@@ -99,5 +102,5 @@ info: Microsoft.Hosting.Lifetime[0]
 info: Microsoft.Hosting.Lifetime[0]
       Content root path: /home/runner/work/cap-ydp-otomasyon-net/cap-ydp-otomasyon-net
 ===== ÖZET =====
-commit: 885f49428a0110660ea1c5e4399cfed87c2948bd
-PASS: 75  FAIL: 0
+commit: 3dd7c2bb4834eabc22f8560431a1f015a7277c84
+PASS: 78  FAIL: 0
