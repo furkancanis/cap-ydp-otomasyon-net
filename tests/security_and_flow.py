@@ -78,7 +78,7 @@ r = post(coord, f"/koordinator/ders/{eid}/duzelt", {"term_id": term, "status": "
 ok("Gerekçesiz düzeltme reddedilir", "Gerekçe" in r.text)
 r = post(coord, f"/koordinator/ders/{eid}/duzelt", {"term_id": term, "status": "gecti", "grade": "AA", "reason": "Transkriptte not AA görünüyor"}, ref=f"/koordinator/ogrenci/{sid}?tab=dersler")
 log = coord.get(BASE + f"/koordinator/ogrenci/{sid}?tab=gecmis").text
-ok("Düzeltme eski/yeni değerle işlem kaydında", "letter_grade: BA" in log and "letter_grade: AA" in log and "Transkriptte not AA" in log)
+ok("Düzeltme eski/yeni değerle işlem kaydında", "Harf notu: BA" in log and "Harf notu: AA" in log and "letter_grade" not in log and "Transkriptte not AA" in log)
 # 8) mesajlaşma + bildirim
 post(st, "/ogrenci/mesajlar", {"body": "Merhaba hocam <script>alert(1)</script>"}, ref="/ogrenci/mesajlar")
 q = coord.get(BASE + f"/koordinator/ogrenci/{sid}?tab=mesajlar").text
