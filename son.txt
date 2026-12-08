@@ -4,27 +4,7 @@
 Build succeeded.
 ===== BAŞLATMA =====
 {"durum":"ok","veritabani":"pgsql","surum":"1.0.0","platform":".NET 8.0.34"}===== DUMAN TESTİ =====
-FAIL 500 /koordinator/ogrenci/1/form/protokol 
-FAIL 500 /koordinator/ogrenci/1/form/ders-kayit 
-FAIL 500 /koordinator/ogrenci/2/form/protokol 
-FAIL 500 /koordinator/ogrenci/2/form/ders-kayit 
-FAIL 500 /koordinator/ogrenci/3/form/protokol 
-FAIL 500 /koordinator/ogrenci/3/form/ders-kayit 
-FAIL 500 /koordinator/ogrenci/4/form/protokol 
-FAIL 500 /koordinator/ogrenci/4/form/ders-kayit 
-FAIL 500 /koordinator/ogrenci/5/form/protokol 
-FAIL 500 /koordinator/ogrenci/5/form/ders-kayit 
-FAIL 500 /ogrenci/form/protokol 
-FAIL 500 /ogrenci/form/ders-kayit 
-FAIL 500 /ogrenci/form/protokol 
-FAIL 500 /ogrenci/form/ders-kayit 
-FAIL 500 /ogrenci/form/protokol 
-FAIL 500 /ogrenci/form/ders-kayit 
-FAIL 500 /ogrenci/form/protokol 
-FAIL 500 /ogrenci/form/ders-kayit 
-FAIL 500 /ogrenci/form/protokol 
-FAIL 500 /ogrenci/form/ders-kayit 
-smoke fails: 20
+smoke fails: 0
 ===== İŞ AKIŞI VE SIZMA TESTLERİ =====
 PASS Kabul dönemi boşken öğrenci eklenemez
 PASS Öğrenci eklendi, geçici şifre üretildi
@@ -96,138 +76,28 @@ PASS Yeni taslak sürüm oluşturuldu
 PASS Taslağa seçmeli yuvası eklendi
 PASS Katalogda olmayan ders eklenemez
 PASS Eski sürüm değişmedi
-FAIL Bölüm başkanı protokolü görebilir
+PASS Bölüm başkanı protokolü görebilir
 PASS Bölüm başkanı protokolü yürürlüğe alamaz
 PASS Öğrenci kartında protokol durumu
-FAIL Form çıktısı: ÇİFT ANADAL KABUL
-FAIL Form çıktısı: FORM01
-FAIL Form çıktısı: ÖZEL ŞARTLI
-FAIL Öğrenci kendi protokol formunu alır
+PASS Form çıktısı: ÇİFT ANADAL KABUL
+PASS Form çıktısı: FORM01
+PASS Form çıktısı: ÖZEL ŞARTLI
+PASS Öğrenci kendi protokol formunu alır
 PASS Öğrenci koordinatör form adresine erişemez
 PASS Öğrencinin ders sayfasında protokol tablosu
 PASS Kural formunda dayanak alanı
-13/18
+18/18
 ===== UYGULAMA GÜNLÜĞÜ (son 120 satır) =====
-         at Program.<>c.<<<Main>$>b__0_5>d.MoveNext() in /home/runner/work/cap-ydp-otomasyon-net/cap-ydp-otomasyon-net/Program.cs:line 120
-      --- End of stack trace from previous location ---
-         at Program.<>c.<<<Main>$>b__0_4>d.MoveNext() in /home/runner/work/cap-ydp-otomasyon-net/cap-ydp-otomasyon-net/Program.cs:line 101
-      --- End of stack trace from previous location ---
-         at Microsoft.AspNetCore.Diagnostics.StatusCodePagesMiddleware.Invoke(HttpContext context)
-         at Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddlewareImpl.<Invoke>g__Awaited|10_0(ExceptionHandlerMiddlewareImpl middleware, HttpContext context, Task task)
-fail: Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddleware[1]
-      An unhandled exception has occurred while executing the request.
-      System.Globalization.CultureNotFoundException: Only the invariant culture is supported in globalization-invariant mode. See https://aka.ms/GlobalizationInvariantMode for more information. (Parameter 'name')
-      tr-TR is an invalid culture identifier.
-         at System.Globalization.CultureInfo..ctor(String name, Boolean useUserOverride)
-         at AspNetCoreGeneratedDocument.Views_Forms__FormHead.ExecuteAsync() in /home/runner/work/cap-ydp-otomasyon-net/cap-ydp-otomasyon-net/Views/Forms/_FormHead.cshtml:line 9
-         at Microsoft.AspNetCore.Mvc.Razor.RazorView.RenderPageCoreAsync(IRazorPage page, ViewContext context)
-         at Microsoft.AspNetCore.Mvc.Razor.RazorView.RenderPageAsync(IRazorPage page, ViewContext context, Boolean invokeViewStarts)
-         at Microsoft.AspNetCore.Mvc.Razor.RazorView.RenderAsync(ViewContext context)
-         at Microsoft.AspNetCore.Mvc.ViewFeatures.HtmlHelper.RenderPartialCoreAsync(String partialViewName, Object model, ViewDataDictionary viewData, TextWriter writer)
-         at Microsoft.AspNetCore.Mvc.ViewFeatures.HtmlHelper.PartialAsync(String partialViewName, Object model, ViewDataDictionary viewData)
-         at AspNetCoreGeneratedDocument.Views_Forms_CourseReg.ExecuteAsync() in /home/runner/work/cap-ydp-otomasyon-net/cap-ydp-otomasyon-net/Views/Forms/CourseReg.cshtml:line 20
-         at Microsoft.AspNetCore.Mvc.Razor.RazorView.RenderPageCoreAsync(IRazorPage page, ViewContext context)
-         at Microsoft.AspNetCore.Mvc.Razor.RazorView.RenderPageAsync(IRazorPage page, ViewContext context, Boolean invokeViewStarts)
-         at Microsoft.AspNetCore.Mvc.Razor.RazorView.RenderAsync(ViewContext context)
-         at Microsoft.AspNetCore.Mvc.ViewFeatures.ViewExecutor.ExecuteAsync(ViewContext viewContext, String contentType, Nullable`1 statusCode)
-         at Microsoft.AspNetCore.Mvc.ViewFeatures.ViewExecutor.ExecuteAsync(ViewContext viewContext, String contentType, Nullable`1 statusCode)
-         at Microsoft.AspNetCore.Mvc.ViewFeatures.ViewExecutor.ExecuteAsync(ActionContext actionContext, IView view, ViewDataDictionary viewData, ITempDataDictionary tempData, String contentType, Nullable`1 statusCode)
-         at Microsoft.AspNetCore.Mvc.ViewFeatures.ViewResultExecutor.ExecuteAsync(ActionContext context, ViewResult result)
-         at Microsoft.AspNetCore.Mvc.ViewResult.ExecuteResultAsync(ActionContext context)
-         at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeNextResultFilterAsync>g__Awaited|30_0[TFilter,TFilterAsync](ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
-         at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.Rethrow(ResultExecutedContextSealed context)
-         at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.ResultNext[TFilter,TFilterAsync](State& next, Scope& scope, Object& state, Boolean& isCompleted)
-         at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.InvokeResultFilters()
-      --- End of stack trace from previous location ---
-         at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeNextResourceFilter>g__Awaited|25_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
-         at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.Rethrow(ResourceExecutedContextSealed context)
-         at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
-         at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.InvokeFilterPipelineAsync()
-      --- End of stack trace from previous location ---
-         at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Awaited|17_0(ResourceInvoker invoker, Task task, IDisposable scope)
-         at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Awaited|17_0(ResourceInvoker invoker, Task task, IDisposable scope)
-         at Program.<>c.<<<Main>$>b__0_5>d.MoveNext() in /home/runner/work/cap-ydp-otomasyon-net/cap-ydp-otomasyon-net/Program.cs:line 120
-      --- End of stack trace from previous location ---
-         at Program.<>c.<<<Main>$>b__0_4>d.MoveNext() in /home/runner/work/cap-ydp-otomasyon-net/cap-ydp-otomasyon-net/Program.cs:line 101
-      --- End of stack trace from previous location ---
-         at Microsoft.AspNetCore.Diagnostics.StatusCodePagesMiddleware.Invoke(HttpContext context)
-         at Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddlewareImpl.<Invoke>g__Awaited|10_0(ExceptionHandlerMiddlewareImpl middleware, HttpContext context, Task task)
-fail: Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddleware[1]
-      An unhandled exception has occurred while executing the request.
-      System.Globalization.CultureNotFoundException: Only the invariant culture is supported in globalization-invariant mode. See https://aka.ms/GlobalizationInvariantMode for more information. (Parameter 'name')
-      tr-TR is an invalid culture identifier.
-         at System.Globalization.CultureInfo..ctor(String name, Boolean useUserOverride)
-         at AspNetCoreGeneratedDocument.Views_Forms__FormHead.ExecuteAsync() in /home/runner/work/cap-ydp-otomasyon-net/cap-ydp-otomasyon-net/Views/Forms/_FormHead.cshtml:line 9
-         at Microsoft.AspNetCore.Mvc.Razor.RazorView.RenderPageCoreAsync(IRazorPage page, ViewContext context)
-         at Microsoft.AspNetCore.Mvc.Razor.RazorView.RenderPageAsync(IRazorPage page, ViewContext context, Boolean invokeViewStarts)
-         at Microsoft.AspNetCore.Mvc.Razor.RazorView.RenderAsync(ViewContext context)
-         at Microsoft.AspNetCore.Mvc.ViewFeatures.HtmlHelper.RenderPartialCoreAsync(String partialViewName, Object model, ViewDataDictionary viewData, TextWriter writer)
-         at Microsoft.AspNetCore.Mvc.ViewFeatures.HtmlHelper.PartialAsync(String partialViewName, Object model, ViewDataDictionary viewData)
-         at AspNetCoreGeneratedDocument.Views_Forms_Exemption.ExecuteAsync() in /home/runner/work/cap-ydp-otomasyon-net/cap-ydp-otomasyon-net/Views/Forms/Exemption.cshtml:line 7
-         at Microsoft.AspNetCore.Mvc.Razor.RazorView.RenderPageCoreAsync(IRazorPage page, ViewContext context)
-         at Microsoft.AspNetCore.Mvc.Razor.RazorView.RenderPageAsync(IRazorPage page, ViewContext context, Boolean invokeViewStarts)
-         at Microsoft.AspNetCore.Mvc.Razor.RazorView.RenderAsync(ViewContext context)
-         at Microsoft.AspNetCore.Mvc.ViewFeatures.ViewExecutor.ExecuteAsync(ViewContext viewContext, String contentType, Nullable`1 statusCode)
-         at Microsoft.AspNetCore.Mvc.ViewFeatures.ViewExecutor.ExecuteAsync(ViewContext viewContext, String contentType, Nullable`1 statusCode)
-         at Microsoft.AspNetCore.Mvc.ViewFeatures.ViewExecutor.ExecuteAsync(ActionContext actionContext, IView view, ViewDataDictionary viewData, ITempDataDictionary tempData, String contentType, Nullable`1 statusCode)
-         at Microsoft.AspNetCore.Mvc.ViewFeatures.ViewResultExecutor.ExecuteAsync(ActionContext context, ViewResult result)
-         at Microsoft.AspNetCore.Mvc.ViewResult.ExecuteResultAsync(ActionContext context)
-         at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeNextResultFilterAsync>g__Awaited|30_0[TFilter,TFilterAsync](ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
-         at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.Rethrow(ResultExecutedContextSealed context)
-         at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.ResultNext[TFilter,TFilterAsync](State& next, Scope& scope, Object& state, Boolean& isCompleted)
-         at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.InvokeResultFilters()
-      --- End of stack trace from previous location ---
-         at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeNextResourceFilter>g__Awaited|25_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
-         at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.Rethrow(ResourceExecutedContextSealed context)
-         at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
-         at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.InvokeFilterPipelineAsync()
-      --- End of stack trace from previous location ---
-         at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Awaited|17_0(ResourceInvoker invoker, Task task, IDisposable scope)
-         at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Awaited|17_0(ResourceInvoker invoker, Task task, IDisposable scope)
-         at Program.<>c.<<<Main>$>b__0_5>d.MoveNext() in /home/runner/work/cap-ydp-otomasyon-net/cap-ydp-otomasyon-net/Program.cs:line 120
-      --- End of stack trace from previous location ---
-         at Program.<>c.<<<Main>$>b__0_4>d.MoveNext() in /home/runner/work/cap-ydp-otomasyon-net/cap-ydp-otomasyon-net/Program.cs:line 101
-      --- End of stack trace from previous location ---
-         at Microsoft.AspNetCore.Diagnostics.StatusCodePagesMiddleware.Invoke(HttpContext context)
-         at Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddlewareImpl.<Invoke>g__Awaited|10_0(ExceptionHandlerMiddlewareImpl middleware, HttpContext context, Task task)
-fail: Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddleware[1]
-      An unhandled exception has occurred while executing the request.
-      System.Globalization.CultureNotFoundException: Only the invariant culture is supported in globalization-invariant mode. See https://aka.ms/GlobalizationInvariantMode for more information. (Parameter 'name')
-      tr-TR is an invalid culture identifier.
-         at System.Globalization.CultureInfo..ctor(String name, Boolean useUserOverride)
-         at AspNetCoreGeneratedDocument.Views_Forms__FormHead.ExecuteAsync() in /home/runner/work/cap-ydp-otomasyon-net/cap-ydp-otomasyon-net/Views/Forms/_FormHead.cshtml:line 9
-         at Microsoft.AspNetCore.Mvc.Razor.RazorView.RenderPageCoreAsync(IRazorPage page, ViewContext context)
-         at Microsoft.AspNetCore.Mvc.Razor.RazorView.RenderPageAsync(IRazorPage page, ViewContext context, Boolean invokeViewStarts)
-         at Microsoft.AspNetCore.Mvc.Razor.RazorView.RenderAsync(ViewContext context)
-         at Microsoft.AspNetCore.Mvc.ViewFeatures.HtmlHelper.RenderPartialCoreAsync(String partialViewName, Object model, ViewDataDictionary viewData, TextWriter writer)
-         at Microsoft.AspNetCore.Mvc.ViewFeatures.HtmlHelper.PartialAsync(String partialViewName, Object model, ViewDataDictionary viewData)
-         at AspNetCoreGeneratedDocument.Views_Forms_Protocol.ExecuteAsync() in /home/runner/work/cap-ydp-otomasyon-net/cap-ydp-otomasyon-net/Views/Forms/Protocol.cshtml:line 6
-         at Microsoft.AspNetCore.Mvc.Razor.RazorView.RenderPageCoreAsync(IRazorPage page, ViewContext context)
-         at Microsoft.AspNetCore.Mvc.Razor.RazorView.RenderPageAsync(IRazorPage page, ViewContext context, Boolean invokeViewStarts)
-         at Microsoft.AspNetCore.Mvc.Razor.RazorView.RenderAsync(ViewContext context)
-         at Microsoft.AspNetCore.Mvc.ViewFeatures.ViewExecutor.ExecuteAsync(ViewContext viewContext, String contentType, Nullable`1 statusCode)
-         at Microsoft.AspNetCore.Mvc.ViewFeatures.ViewExecutor.ExecuteAsync(ViewContext viewContext, String contentType, Nullable`1 statusCode)
-         at Microsoft.AspNetCore.Mvc.ViewFeatures.ViewExecutor.ExecuteAsync(ActionContext actionContext, IView view, ViewDataDictionary viewData, ITempDataDictionary tempData, String contentType, Nullable`1 statusCode)
-         at Microsoft.AspNetCore.Mvc.ViewFeatures.ViewResultExecutor.ExecuteAsync(ActionContext context, ViewResult result)
-         at Microsoft.AspNetCore.Mvc.ViewResult.ExecuteResultAsync(ActionContext context)
-         at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeNextResultFilterAsync>g__Awaited|30_0[TFilter,TFilterAsync](ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
-         at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.Rethrow(ResultExecutedContextSealed context)
-         at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.ResultNext[TFilter,TFilterAsync](State& next, Scope& scope, Object& state, Boolean& isCompleted)
-         at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.InvokeResultFilters()
-      --- End of stack trace from previous location ---
-         at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeNextResourceFilter>g__Awaited|25_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
-         at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.Rethrow(ResourceExecutedContextSealed context)
-         at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
-         at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.InvokeFilterPipelineAsync()
-      --- End of stack trace from previous location ---
-         at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Awaited|17_0(ResourceInvoker invoker, Task task, IDisposable scope)
-         at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Awaited|17_0(ResourceInvoker invoker, Task task, IDisposable scope)
-         at Program.<>c.<<<Main>$>b__0_5>d.MoveNext() in /home/runner/work/cap-ydp-otomasyon-net/cap-ydp-otomasyon-net/Program.cs:line 120
-      --- End of stack trace from previous location ---
-         at Program.<>c.<<<Main>$>b__0_4>d.MoveNext() in /home/runner/work/cap-ydp-otomasyon-net/cap-ydp-otomasyon-net/Program.cs:line 101
-      --- End of stack trace from previous location ---
-         at Microsoft.AspNetCore.Diagnostics.StatusCodePagesMiddleware.Invoke(HttpContext context)
-         at Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddlewareImpl.<Invoke>g__Awaited|10_0(ExceptionHandlerMiddlewareImpl middleware, HttpContext context, Task task)
+warn: Microsoft.AspNetCore.DataProtection.KeyManagement.XmlKeyManager[35]
+      No XML encryptor configured. Key {df273352-13ee-4524-bb1f-c8c81906976e} may be persisted to storage in unencrypted form.
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://127.0.0.1:8080
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Production
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: /home/runner/work/cap-ydp-otomasyon-net/cap-ydp-otomasyon-net
 ===== ÖZET =====
-commit: e23547468640179053a9e545d622ae921d42fbde
-PASS: 70  FAIL: 25
+commit: 885f49428a0110660ea1c5e4399cfed87c2948bd
+PASS: 75  FAIL: 0
