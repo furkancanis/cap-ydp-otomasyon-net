@@ -38,7 +38,7 @@ ok("Eski sürüm değişmedi", "8. Yarıyıl Teknik Seçmeli Ders" not in r.text
 
 # --- bölüm başkanı salt okunur ---
 r = hd.get(BASE + f"/koordinator/protokol/{pid}")
-ok("Bölüm başkanı protokolü görebilir", r.status_code == 200 and "Yeni sürüm oluştur" not in r.text)
+ok("Bölüm başkanı protokolü görebilir", r.status_code == 200 and "/yeni-surum" not in r.text)
 r = post(hd, f"/koordinator/protokol/{did}/yururluk", {"valid_from": "2026-12-08"}, "/koordinator/protokoller")
 ok("Bölüm başkanı protokolü yürürlüğe alamaz", r.status_code == 403 or "erişim" in r.text.lower())
 

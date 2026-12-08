@@ -6,6 +6,6 @@
 </div>
 <header class="f-head">
   <img src="/assets/muhur.png" alt="Selçuk Üniversitesi mührü" class="f-logo">
-  <div class="f-org">T.C.<br>SELÇUK ÜNİVERSİTESİ<br><span>@Model.TargetFaculty.ToUpper(new System.Globalization.CultureInfo("tr-TR"))</span></div>
+  <div class="f-org">T.C.<br>SELÇUK ÜNİVERSİTESİ<br><span>@H.TrUpper(Model.TargetFaculty)</span></div>
   <div class="f-title">@Model.Title</div>
 </header>
