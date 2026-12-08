@@ -23,7 +23,7 @@ def check(s, path, expect=200):
         print(f"FAIL {r.status_code} {path} {snippet}")
     return r
 
-c = login("koordinator", "Koordinator123!")
+c = login("koordinator", "Lacivert-Kd#4729")
 pages = ["/koordinator", "/koordinator/onay", "/koordinator/ogrenciler", "/koordinator/protokoller", "/koordinator/ogrenciler?tur=CAP&q=kaya", "/koordinator/ogrenci/yeni",
          "/koordinator/katalog", "/koordinator/katalog/1", "/koordinator/ders-talepleri", "/koordinator/donemler", "/koordinator/kurallar",
          "/koordinator/kurallar?yeni=CAP", "/koordinator/kurallar?yeni=YDP", "/koordinator/kullanicilar", "/koordinator/islem-kaydi",
@@ -35,7 +35,7 @@ for sid in range(1, 6):
     for fp in ["protokol", "ders-kayit"]: check(c, f"/koordinator/ogrenci/{sid}/form/{fp}")
 r = c.get(BASE + "/koordinator/ogrenciler/disa-aktar"); assert r.status_code == 200 and "student_no" in r.text
 
-h = login("baskan", "Baskan123!")
+h = login("baskan", "Lacivert-Bb#5831")
 for p in ["/baskan", "/koordinator/ogrenciler", "/koordinator/katalog", "/koordinator/protokoller", "/koordinator/kurallar", "/koordinator/islem-kaydi", "/koordinator/donemler", "/koordinator/ders-talepleri"]:
     check(h, p)
 for t in tabs: check(h, f"/koordinator/ogrenci/1?tab={t}")
@@ -43,7 +43,7 @@ for p in ["/koordinator", "/koordinator/onay", "/koordinator/kullanicilar", "/ko
     check(h, p, 403)
 
 for u in ["222101001", "232101002", "222101003", "212101004", "222101005"]:
-    st = login(u, "Ogrenci123!")
+    st = login(u, "Lacivert-Og#6943")
     for p in ["/ogrenci", "/ogrenci/dersler", "/ogrenci/notlar", "/ogrenci/belgeler", "/ogrenci/mesajlar", "/bildirimler", "/ogrenci/form/protokol", "/ogrenci/form/ders-kayit"]:
         check(st, p)
     for p in ["/koordinator", "/koordinator/ogrenci/1", "/baskan", "/koordinator/islem-kaydi", "/koordinator/protokoller", "/koordinator/ogrenci/1/form/protokol"]:

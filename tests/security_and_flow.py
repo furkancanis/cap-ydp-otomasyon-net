@@ -19,7 +19,7 @@ def post(s, path, data, files=None, ref="/"):
     return s.post(BASE + path, data=data, files=files, headers={"Referer": BASE + ref})
 
 # ---------------- İŞ AKIŞI ----------------
-coord, _ = login("koordinator", "Koordinator123!")
+coord, _ = login("koordinator", "Lacivert-Kd#4729")
 # 1) koordinatör yeni ÇAP öğrencisi ekler -> geçici şifre
 r = post(coord, "/koordinator/ogrenci/yeni", {"student_no": "242101099", "full_name": "Akış Test Öğrencisi", "email": "akis.test@ogr.selcuk.edu.tr",
      "program_type": "CAP", "admission_term_id": "", "main_faculty": "Teknoloji Fakültesi", "main_department": "EEM", "add_protocol": "1"}, ref="/koordinator/ogrenci/yeni")
@@ -35,7 +35,13 @@ sid = re.search(r'/koordinator/ogrenci/(\d+)">Öğrenci kartı', r.text).group(1
 st, r = login("242101099", tmp_pw)
 ok("Geçici şifreyle girişte şifre değiştirme zorunlu", "/sifre" in r.url)
 r = post(st, "/sifre", {"current": tmp_pw, "new": "kisa", "confirm": "kisa"}, ref="/sifre")
-ok("Zayıf şifre reddedilir", "en az 8" in r.text)
+ok("Zayıf şifre reddedilir", "en az 10" in r.text)
+r = post(st, "/sifre", {"current": tmp_pw, "new": "Galatasaray1905", "confirm": "Galatasaray1905"}, ref="/sifre")
+ok("Yaygın şifre reddedilir", "yaygın" in r.text)
+r = post(st, "/sifre", {"current": tmp_pw, "new": "X242101099y!", "confirm": "X242101099y!"}, ref="/sifre")
+ok("Kullanıcı adını içeren şifre reddedilir", "kullanıcı adınızı" in r.text)
+r = post(st, "/sifre", {"current": tmp_pw, "new": "Abcd1234!xyz", "confirm": "Abcd1234!xyz"}, ref="/sifre")
+ok("Ardışık dizi içeren şifre reddedilir", "ardışık" in r.text)
 r = post(st, "/sifre", {"current": tmp_pw, "new": "YeniSifre2026", "confirm": "YeniSifre2026"}, ref="/sifre")
 ok("Şifre değiştirildi", r.url.endswith("/ogrenci"))
 # 3) öğrenci form yükler
@@ -87,7 +93,7 @@ before = coord.get(BASE + f"/koordinator/ogrenci/{sid}?tab=kontroller").text.cou
 
 # ---------------- GÜVENLİK ----------------
 s = requests.Session(); s.get(BASE + "/giris")
-r = s.post(BASE + "/giris", data={"username": "koordinator", "password": "Koordinator123!"})
+r = s.post(BASE + "/giris", data={"username": "koordinator", "password": "Lacivert-Kd#4729"})
 ok("CSRF belirteci olmadan POST reddedilir (419)", r.status_code == 419)
 _, r = login("koordinator' OR '1'='1' --", "x' OR '1'='1")
 ok("SQL enjeksiyonu ile giriş yapılamaz", "hatalı" in r.text and "Çıkış" not in r.text)
@@ -99,7 +105,7 @@ ok("IDOR: başka öğrencinin belgesi 404", st.get(BASE + f"/belge/{other_doc}")
 ok("Öğrenci koordinatör sayfasına erişemez (403)", st.get(BASE + "/koordinator/ogrenci/1").status_code == 403)
 r = post(st, f"/koordinator/ogrenci/1/gano", {"term_id": term, "gano": "4", "source": "hack"}, ref="/ogrenci")
 ok("Öğrenci koordinatör işlemi (POST) yapamaz", r.status_code == 403)
-head, _ = login("baskan", "Baskan123!")
+head, _ = login("baskan", "Lacivert-Bb#5831")
 r = post(head, f"/koordinator/ogrenci/{sid}/not", {"body": "deneme"}, ref="/baskan")
 ok("Bölüm başkanı hiçbir şeyi değiştiremez (403)", r.status_code == 403)
 ok("Bölüm başkanı işlem kaydını görür", head.get(BASE + "/koordinator/islem-kaydi").status_code == 200)
@@ -123,12 +129,12 @@ ok("nosniff", h.get("X-Content-Type-Options") == "nosniff")
 ok("Oturum çerezi HttpOnly + SameSite", "httponly" in h.get("Set-Cookie", "").lower() and "samesite=lax" in h.get("Set-Cookie", "").lower())
 # oturum sabitleme
 s = requests.Session(); s.get(BASE + "/giris"); sid_before = s.cookies.get("CAPSESS")
-t = csrf(s, "/giris"); s.post(BASE + "/giris", data={"_csrf": t, "username": "baskan", "password": "Baskan123!"})
+t = csrf(s, "/giris"); s.post(BASE + "/giris", data={"_csrf": t, "username": "baskan", "password": "Lacivert-Bb#5831"})
 ok("Girişte oturum kimliği yenilenir (session fixation)", s.cookies.get("CAPSESS") != sid_before)
 # kaba kuvvet
 for i in range(5):
     _, r = login("212101004", "yanlis" + str(i))
-_, r = login("212101004", "Ogrenci123!")
+_, r = login("212101004", "Lacivert-Og#6943")
 ok("5 hatalı denemeden sonra hesap kilitlenir", "kilitlendi" in r.text)
 # açık yönlendirme
 r = post(coord, "/bildirimler/okundu", {"go": "//evil.example.com"}, ref="/bildirimler")

@@ -9,19 +9,19 @@ Sayın Hocam,
 
 ÇAP/YDP Öğrenci Takip Otomasyonu ara sınav teslimine ait bilgiler aşağıdadır.
 
-**1. Canlı uygulama bağlantısı:** https://_____________.onrender.com
+**1. Canlı uygulama bağlantısı:** https://furkancanis-cap-ydp-otomasyon-net.onrender.com
 (Ücretsiz sunucu 15 dakika işlem olmazsa uyku moduna geçtiği için ilk açılış 30-50 saniye sürebilir.)
 
 **2. Test hesapları** (tüm veriler sentetiktir):
 | Rol | Kullanıcı adı | Şifre |
 |---|---|---|
-| Koordinatör | koordinator | Koordinator123! |
-| Bölüm Başkanı | baskan | Baskan123! |
-| Öğrenci (ÇAP) | 222101001 | Ogrenci123! |
-| Öğrenci (YDP) | 222101003 | Ogrenci123! |
-| Öğrenci (YDP, kural uyarılı) | 212101004 | Ogrenci123! |
+| Koordinatör | koordinator | Lacivert-Kd#4729 |
+| Bölüm Başkanı | baskan | Lacivert-Bb#5831 |
+| Öğrenci (ÇAP) | 222101001 | Lacivert-Og#6943 |
+| Öğrenci (YDP) | 222101003 | Lacivert-Og#6943 |
+| Öğrenci (YDP, kural uyarılı) | 212101004 | Lacivert-Og#6943 |
 
-**3. Kaynak kod:** https://github.com/_____________/cap-ydp-otomasyon
+**3. Kaynak kod:** https://github.com/furkancanis/cap-ydp-otomasyon-net
 
 **4. Geliştirme durumu**
 

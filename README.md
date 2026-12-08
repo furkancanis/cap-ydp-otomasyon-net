@@ -22,13 +22,13 @@ Selçuk Üniversitesi Teknoloji Fakültesi Bilgisayar Mühendisliği Bölümü i
 
 | Rol | Kullanıcı adı | Şifre |
 |---|---|---|
-| Koordinatör | `koordinator` | `Koordinator123!` |
-| Bölüm Başkanı (salt okunur) | `baskan` | `Baskan123!` |
-| Öğrenci — ÇAP, ilerlemiş | `222101001` | `Ogrenci123!` |
-| Öğrenci — ÇAP, yeni kabul | `232101002` | `Ogrenci123!` |
-| Öğrenci — YDP | `222101003` | `Ogrenci123!` |
-| Öğrenci — YDP, kritik uyarılı | `212101004` | `Ogrenci123!` |
-| Öğrenci — ÇAP, GANO uyarılı | `222101005` | `Ogrenci123!` |
+| Koordinatör | `koordinator` | `Lacivert-Kd#4729` |
+| Bölüm Başkanı (salt okunur) | `baskan` | `Lacivert-Bb#5831` |
+| Öğrenci — ÇAP, ilerlemiş | `222101001` | `Lacivert-Og#6943` |
+| Öğrenci — ÇAP, yeni kabul | `232101002` | `Lacivert-Og#6943` |
+| Öğrenci — YDP | `222101003` | `Lacivert-Og#6943` |
+| Öğrenci — YDP, kritik uyarılı | `212101004` | `Lacivert-Og#6943` |
+| Öğrenci — ÇAP, GANO uyarılı | `222101005` | `Lacivert-Og#6943` |
 
 ## Proje yapısı
 

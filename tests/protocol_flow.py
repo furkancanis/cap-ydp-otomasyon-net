@@ -12,9 +12,9 @@ def post(s, p, d, ref):
     d = dict(d); d["_csrf"] = re.search(r'name="_csrf" value="([^"]+)"', s.get(BASE + ref).text).group(1)
     return s.post(BASE + p, data=d, headers={"Referer": BASE + ref})
 
-co = session("koordinator", "Koordinator123!")
-hd = session("baskan", "Baskan123!")
-st = session("222101001", "Ogrenci123!")
+co = session("koordinator", "Lacivert-Kd#4729")
+hd = session("baskan", "Lacivert-Bb#5831")
+st = session("222101001", "Lacivert-Og#6943")
 
 # --- protokol listesi ve sürüm ---
 r = co.get(BASE + "/koordinator/protokoller")

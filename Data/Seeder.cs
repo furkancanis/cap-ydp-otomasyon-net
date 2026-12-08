@@ -45,6 +45,16 @@ public static class Seeder
             c.ActAs(coord);
         }
         db.Tx(() => ProtocolService.EnsureDefault(c));
+        // Eski zayıf test şifreleri güçlü olanlarla değiştirilir (yalnızca hâlâ eski şifreyi kullanan test hesapları)
+        var olds = new[] { ("koordinator", "Koordinator123!", "Lacivert-Kd#4729"), ("baskan", "Baskan123!", "Lacivert-Bb#5831") };
+        foreach (var u in db.All("SELECT id, username, role, password_hash FROM users WHERE username IN ('koordinator','baskan','222101001','232101002','222101003','212101004','222101005')"))
+        {
+            var (_, oldPw, newPw) = u.S("role") == "ogrenci" ? ("", "Ogrenci123!", "Lacivert-Og#6943") : olds.FirstOrDefault(o => o.Item1 == u.S("username"));
+            if (oldPw != null && Passwords.Verify(oldPw, u.S("password_hash")))
+            {
+                db.Exec("UPDATE users SET password_hash = @h WHERE id = @id", new { h = Passwords.Hash(newPw!), id = u.L("id") });
+            }
+        }
         // Önceki sürümde dayanağı (yönerge maddesi) kaydedilmemiş kural sürümlerine tanımdaki dayanakları yaz
         foreach (var r in db.All("SELECT id, program_type FROM rule_sets WHERE refs IS NULL"))
         {
@@ -93,12 +103,12 @@ public static class Seeder
         // ---------------- Personel hesapları ----------------
         var coord = db.Insert("users", new Data
         {
-            ["username"] = "koordinator", ["password_hash"] = Passwords.Hash("Koordinator123!"), ["role"] = "koordinator",
+            ["username"] = "koordinator", ["password_hash"] = Passwords.Hash("Lacivert-Kd#4729"), ["role"] = "koordinator",
             ["full_name"] = "Test Koordinatör", ["email"] = "koordinator@example.com", ["is_active"] = 1, ["must_change_password"] = 0, ["created_at"] = t0,
         });
         db.Insert("users", new Data
         {
-            ["username"] = "baskan", ["password_hash"] = Passwords.Hash("Baskan123!"), ["role"] = "bolum_baskani",
+            ["username"] = "baskan", ["password_hash"] = Passwords.Hash("Lacivert-Bb#5831"), ["role"] = "bolum_baskani",
             ["full_name"] = "Test Bölüm Başkanı", ["email"] = "baskan@example.com", ["is_active"] = 1, ["must_change_password"] = 0, ["created_at"] = t0,
         });
         c.ActAs(coord);
@@ -239,7 +249,7 @@ public static class Seeder
     private static void Students(SeedCtx c, long coord)
     {
         var db = c.Db;
-        var pw = Passwords.Hash("Ogrenci123!");
+        var pw = Passwords.Hash("Lacivert-Og#6943");
         long Mk(string no, string name, string email, string type, string term, string faculty, string dept)
         {
             var r = StudentService.Upsert(c, new StudentService.StudentInput

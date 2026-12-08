@@ -114,7 +114,7 @@ public static class AdminService
         {
             throw new UserError("Yeni şifreler uyuşmuyor.");
         }
-        var err = Passwords.PolicyError(nw ?? "");
+        var err = Passwords.PolicyError(nw ?? "", u.S("username"), u.S("full_name"));
         if (err != null)
         {
             throw new UserError(err);

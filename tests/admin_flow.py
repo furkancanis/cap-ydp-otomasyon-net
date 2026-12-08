@@ -7,7 +7,7 @@ s = requests.Session()
 def tok(p): return re.search(r'name="_csrf" value="([^"]+)"', s.get(BASE + p).text).group(1)
 def post(p, d, ref="/koordinator", files=None):
     d = dict(d); d["_csrf"] = tok(ref); return s.post(BASE + p, data=d, files=files, headers={"Referer": BASE + ref})
-post("/giris", {"username": "koordinator", "password": "Koordinator123!"}, "/giris")
+post("/giris", {"username": "koordinator", "password": "Lacivert-Kd#4729"}, "/giris")
 # kural sürümü
 page = s.get(BASE + "/koordinator/kurallar?yeni=YDP").text
 params = {f"p[{k}]": v for k, v in re.findall(r'name="p\[(\w+)\]" value="([^"]*)"', page)}
