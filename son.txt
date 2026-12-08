@@ -64,12 +64,14 @@ PASS Dönem eklendi
 PASS Kayıt silme kararı verildi, durum değişti
 PASS YDP öğrencisine mezuniyet kararı verilemez
 PASS CSV: 1 eklendi 1 hata
+PASS Ders CSV: 1 eklendi, 2 hatalı satır
+PASS Ders CSV ikinci yüklemede çift kayıt oluşmaz
 PASS Personel hesabı oluşturuldu
 PASS Ayarlar kaydedildi
 PASS Tehlikeli uzantı ayarı reddedilir
 PASS Boş toplu onay uyarı verir
 PASS Toplu kural kontrolü
-15/15
+17/17
 ===== PROTOKOL / FORM TESTLERİ =====
 PASS Protokol listesi açılıyor
 PASS Protokol detayı: 135 AKTS ve 8 dipnot
@@ -92,7 +94,7 @@ PASS Kural formunda dayanak alanı
 18/18
 ===== UYGULAMA GÜNLÜĞÜ (son 120 satır) =====
 warn: Microsoft.AspNetCore.DataProtection.KeyManagement.XmlKeyManager[35]
-      No XML encryptor configured. Key {ebbeb56d-ef02-482f-ac33-1f538c028061} may be persisted to storage in unencrypted form.
+      No XML encryptor configured. Key {74e03a54-5c86-4e95-b87b-fcdf05056077} may be persisted to storage in unencrypted form.
 info: Microsoft.Hosting.Lifetime[14]
       Now listening on: http://127.0.0.1:8080
 info: Microsoft.Hosting.Lifetime[0]
@@ -102,5 +104,5 @@ info: Microsoft.Hosting.Lifetime[0]
 info: Microsoft.Hosting.Lifetime[0]
       Content root path: /home/runner/work/cap-ydp-otomasyon-net/cap-ydp-otomasyon-net
 ===== ÖZET =====
-commit: 3dd7c2bb4834eabc22f8560431a1f015a7277c84
-PASS: 78  FAIL: 0
+commit: 353f88491cd14b8436861d447829aa4044d0cc4b
+PASS: 80  FAIL: 0
