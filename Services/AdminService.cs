@@ -133,7 +133,7 @@ public static class AdminService
     /// Yeni kural sürümü oluşturur. Mevcut sürümler DEĞİŞTİRİLMEZ; yeni sürüm yürürlüğe alınınca
     /// eskisi pasif olur ama saklanır. Geçmiş kontroller (rule_checks) kendi sürüm kimliğini taşır.
     /// </summary>
-    public static long CreateRuleSet(IAppCtx c, string type, string title, string validFrom, IDictionary<string, string> raw, string note, bool activate)
+    public static long CreateRuleSet(IAppCtx c, string type, string title, string validFrom, IDictionary<string, string> raw, string note, bool activate, IDictionary<string, string>? refs = null)
     {
         if (!Rules.ParamDefs.ContainsKey(type ?? ""))
         {
@@ -193,8 +193,20 @@ public static class AdminService
                     break;
             }
         }
+        // Her kuralın bu sürümdeki yönerge maddesi (dayanak) sürümle birlikte saklanır
+        var refObj = new JsonObject();
+        foreach (var (key, label, _, defRef) in Rules.ParamDefs[type!])
+        {
+            var rv = refs != null && refs.TryGetValue(key, out var x) ? (x ?? "").Trim() : defRef;
+            if (rv == "")
+            {
+                throw new UserError($"\"{label}\" için yönerge maddesi (dayanak) boş bırakılamaz.");
+            }
+            refObj[key] = rv.Length > 200 ? rv[..200] : rv;
+        }
         var ver = 1 + c.Db.Count("SELECT COALESCE(MAX(version_no), 0) FROM rule_sets WHERE program_type = @type", new { type });
         var paramsJson = obj.ToJsonString(Json.Options);
+        var refsJson = refObj.ToJsonString(Json.Options);
         var id = c.Db.Tx(() =>
         {
             if (activate)
@@ -204,12 +216,12 @@ public static class AdminService
             return c.Db.Insert("rule_sets", new Data
             {
                 ["program_type"] = type, ["version_no"] = (int)ver, ["title"] = title!.Trim(),
-                ["params"] = paramsJson, ["valid_from"] = vf,
+                ["params"] = paramsJson, ["refs"] = refsJson, ["valid_from"] = vf,
                 ["is_active"] = activate ? 1 : 0, ["note"] = string.IsNullOrWhiteSpace(note) ? null : note, ["created_by"] = c.User?.Id, ["created_at"] = Clock.Now(),
             });
         });
         Rules.ClearCache(c);
-        var logged = new Data { ["program"] = type, ["surum"] = ver, ["baslik"] = title, ["yururlukte"] = activate ? "evet" : "hayır", ["parametreler"] = paramsJson };
+        var logged = new Data { ["program"] = type, ["surum"] = ver, ["baslik"] = title, ["yururlukte"] = activate ? "evet" : "hayır", ["parametreler"] = paramsJson, ["dayanaklar"] = refsJson };
         Audit.Log(c, "ruleset_create", "rule_set", id, null, null, logged);
         return id;
     }

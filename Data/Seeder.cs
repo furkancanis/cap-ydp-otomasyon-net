@@ -16,6 +16,7 @@ public static class Seeder
         db.Migrate(contentRoot);
         if (db.Count("SELECT COUNT(*) FROM users") > 0)
         {
+            Upgrade(db);
             return false;
         }
         using var c = new SeedCtx(db);
@@ -32,6 +33,28 @@ public static class Seeder
             }
         }
         return true;
+    }
+
+    /// <summary>Mevcut (dolu) veritabanında yeni sürümün gerektirdiği veri tamamlamaları. Tekrar çalışması zararsızdır.</summary>
+    private static void Upgrade(Db db)
+    {
+        using var c = new SeedCtx(db);
+        var coord = db.Count("SELECT id FROM users WHERE role = 'koordinator' ORDER BY id LIMIT 1");
+        if (coord > 0)
+        {
+            c.ActAs(coord);
+        }
+        db.Tx(() => ProtocolService.EnsureDefault(c));
+        // Önceki sürümde dayanağı (yönerge maddesi) kaydedilmemiş kural sürümlerine tanımdaki dayanakları yaz
+        foreach (var r in db.All("SELECT id, program_type FROM rule_sets WHERE refs IS NULL"))
+        {
+            var o = new System.Text.Json.Nodes.JsonObject();
+            foreach (var d in Rules.ParamDefs.GetValueOrDefault(r.S("program_type")) ?? new())
+            {
+                o[d.Key] = d.Ref;
+            }
+            db.Exec("UPDATE rule_sets SET refs = @refs WHERE id = @id", new { refs = o.ToJsonString(), id = r.L("id") });
+        }
     }
 
     private static Dictionary<string, string> D(params (string K, object? V)[] kv) =>
@@ -142,6 +165,9 @@ public static class Seeder
             CourseService.CreateCourse(c, D(("code", e.Code), ("name", e.Name), ("ects", 4), ("credit", 0), ("semester", e.Sem), ("category", "teknik_secmeli"),
                 ("program_scope", "HER_IKISI"), ("in_cap_protocol", 0), ("description", e.Desc)));
         }
+
+        // ---------------- Ders protokolü (sürüm 1, yürürlükte) ----------------
+        ProtocolService.EnsureDefault(c);
 
         if (!baseOnly)
         {

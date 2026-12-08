@@ -18,11 +18,11 @@
         <div><label>Yürürlük tarihi</label><input type="date" name="valid_from" required value="@Clock.Today().ToString("yyyy-MM-dd")"></div>
       </div>
       <div class="table-wrap mt"><table class="tbl">
-        <thead><tr><th>Kural</th><th>Dayanak</th><th>Değer</th></tr></thead>
+        <thead><tr><th>Kural</th><th>Dayanak (yönerge maddesi)</th><th>Değer</th></tr></thead>
         @foreach (var d in Rules.ParamDefs[edit])
         {
           var sv = act.Params.Display(d.Key);
-          <tr><td><label for="@("p_" + d.Key)">@d.Label</label><small class="muted">@d.Key</small></td><td class="small">@d.Ref</td>
+          <tr><td><label for="@("p_" + d.Key)">@d.Label</label><small class="muted">@d.Key</small></td><td><input type="text" class="small" aria-label="@(d.Label + " — dayanak")" name="@("r[" + d.Key + "]")" value="@act.Ref(d.Key)" required maxlength="200"></td>
           <td>@if (d.Kind == "json") {<textarea id="@("p_" + d.Key)" name="@("p[" + d.Key + "]")" required>@sv</textarea>} else {<input type="text" id="@("p_" + d.Key)" name="@("p[" + d.Key + "]")" value="@sv" required>}</td></tr>
         }
       </table></div>
@@ -48,7 +48,7 @@
       <table class="tbl">
         @foreach (var d in Rules.ParamDefs[t])
         {
-          <tr><td>@d.Label<br><small class="muted">@d.Ref</small></td><td class="right"><strong>@a.Params.Display(d.Key)</strong></td></tr>
+          <tr><td>@d.Label<br><small class="muted">@a.Ref(d.Key)</small></td><td class="right"><strong>@a.Params.Display(d.Key)</strong></td></tr>
         }
       </table>
     </div>
@@ -64,10 +64,11 @@
     {
       var isActive = r.B("is_active");
       var prm = System.Text.Json.Nodes.JsonNode.Parse(r.S("params")) as System.Text.Json.Nodes.JsonObject;
+      var refs = Rules.ParseRefs(r.Sn("refs"));
       <tr class="@(isActive ? "" : "dim")">
         <td>@L.Get(L.ProgramShort, r.S("program_type"))</td><td>@("v" + r.I("version_no"))</td>
         <td>@r.S("title")@if (!r.IsNull("note")) {<br><small>@r.S("note")</small>}
-          <details class="block"><summary>Değerleri göster</summary><div class="diff">@if (prm != null) { foreach (var kv in prm) { <text>@kv.Key: @(kv.Value?.ToJsonString() ?? "")&#10;</text> } }</div></details></td>
+          <details class="block"><summary>Değerleri göster</summary><div class="diff">@if (prm != null) { foreach (var kv in prm) { <text>@kv.Key: @(kv.Value?.ToJsonString() ?? "")@(refs.TryGetValue(kv.Key, out var rf) ? "  [" + rf + "]" : "")&#10;</text> } }</div></details></td>
         <td class="nowrap">@H.D(r.Dt("valid_from"))</td><td class="small">@(r.Sn("author") ?? "Sistem")<br>@H.Dt(r.Dt("created_at"))</td>
         <td class="num">@r.L("used")</td>
         <td>@(isActive ? H.Badge("aktif", "Yürürlükte") : H.Badge("iptal", "Arşiv"))</td>

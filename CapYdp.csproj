@@ -17,6 +17,7 @@
 
   <ItemGroup>
     <None Update="Data\schema.sql" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Data\migrations\*.sql" CopyToOutputDirectory="PreserveNewest" />
     <Content Remove="tests\**" />
     <None Remove="tests\**" />
     <Compile Remove="tests\**" />

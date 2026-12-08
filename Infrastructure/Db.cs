@@ -181,17 +181,45 @@ public sealed class Db : IDisposable
         return exists != null;
     }
 
+    /// <summary>
+    /// Şemayı kurar ve Data/migrations altındaki numaralı geçişleri (0002_..., 0003_...) sırayla, her biri
+    /// kendi işleminde ve yalnızca bir kez uygular. Uygulanan sürümler schema_version tablosunda tutulur.
+    /// </summary>
     public void Migrate(string contentRoot)
     {
-        if (IsInstalled())
+        if (!IsInstalled())
+        {
+            var sql = File.ReadAllText(Path.Combine(contentRoot, "Data", "schema.sql"));
+            Tx(() =>
+            {
+                using var cmd = new NpgsqlCommand(sql, _conn, _tx);
+                cmd.ExecuteNonQuery();
+            });
+        }
+        var dir = Path.Combine(contentRoot, "Data", "migrations");
+        if (!Directory.Exists(dir))
         {
             return;
         }
-        var sql = File.ReadAllText(Path.Combine(contentRoot, "Data", "schema.sql"));
-        Tx(() =>
+        foreach (var file in Directory.GetFiles(dir, "*.sql").OrderBy(f => f, StringComparer.Ordinal))
         {
-            using var cmd = new NpgsqlCommand(sql, _conn, _tx);
-            cmd.ExecuteNonQuery();
-        });
+            var name = Path.GetFileName(file);
+            if (!int.TryParse(name.Split('_')[0], out var ver))
+            {
+                continue;
+            }
+            Tx(() =>
+            {
+                // aynı anda açılan iki sunucu aynı geçişi iki kez uygulamasın
+                Exec("SELECT pg_advisory_xact_lock(7171)");
+                if (Count("SELECT COUNT(*) FROM schema_version WHERE version = @ver", new { ver }) > 0)
+                {
+                    return;
+                }
+                using var cmd = new NpgsqlCommand(File.ReadAllText(file), _conn, _tx);
+                cmd.ExecuteNonQuery();
+                Exec("INSERT INTO schema_version (version, applied_at) VALUES (@ver, NOW())", new { ver });
+            });
+        }
     }
 }

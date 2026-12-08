@@ -111,6 +111,11 @@ public static class StudentService
                 ["updated_at"] = Clock.Now(),
             };
             var id = c.Db.Insert("students", ins);
+            if (type == "CAP")
+            {
+                // Öğrenci kabul edildiği anda yürürlükte olan protokol sürümüne bağlanır
+                ProtocolService.AssignToStudent(c, id);
+            }
             var logged = new Data(row) { ["student_no"] = no, ["data_source"] = source };
             Audit.Log(c, "student_create", "student", id, id, null, logged);
 

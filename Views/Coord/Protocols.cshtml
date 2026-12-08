@@ -1,0 +1,28 @@
+@{
+    var rows = (List<Row>)ViewBag.Rows;
+}
+<div class="page-title"><div><h1>Ders Protokolleri</h1>
+  <div class="sub">Çift anadal protokolü sürümlü tutulur: yürürlükteki sürüm değiştirilemez, değişiklik yeni bir taslak sürümle yapılır. Her öğrenci kabul edildiği sürüme bağlıdır; eski sürümler arşivde kalır.</div></div></div>
+<div class="card">
+  <div class="bd flush">
+  @if (rows.Count == 0)
+  {
+    <div class="empty">Tanımlı protokol yok.</div>
+  }
+  else
+  {
+    <div class="table-wrap"><table class="tbl">
+      <thead><tr><th>Kod</th><th>Protokol</th><th class="num">Sürüm</th><th>Durum</th><th>Yürürlük</th><th class="num">Kalem</th><th class="num">Toplam AKTS</th><th class="num">Bağlı öğrenci</th><th></th></tr></thead>
+      @foreach (var r in rows)
+      {
+        <tr class="@(r.S("state") == "arsiv" ? "dim" : "")">
+          <td><code>@r.S("code")</code></td><td>@r.S("title")</td><td class="num">@r.I("version_no")</td>
+          <td>@ProtocolService.StateBadge(r.S("state"))</td>
+          <td class="nowrap">@H.D(r.Dt("valid_from"))</td><td class="num">@r.L("items")</td><td class="num">@H.Ects(r.Dec("total_ects"))</td><td class="num">@r.L("students")</td>
+          <td><a class="btn sm out" href="/koordinator/protokol/@r.L("id")">Aç</a></td>
+        </tr>
+      }
+    </table></div>
+  }
+  </div>
+</div>

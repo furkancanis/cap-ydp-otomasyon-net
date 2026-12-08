@@ -48,7 +48,7 @@ else
 {
   <tr><td class="nowrap">@H.D(d.Dt("decision_date"))</td><td>@L.Get(L.Decision, d.S("decision_type"))</td><td class="small">@(d.IsNull("academic_year") ? "—" : d.S("academic_year") + " " + d.S("season"))</td>
   <td>@H.Badge(d.S("previous_status")) → @H.Badge(d.S("new_status"))</td><td class="small">@d.S("reference_no")@if (!d.IsNull("document_id")) {<br>@H.DocLink(d.L("document_id"), d.Sn("doc_title") ?? "Belge")}</td>
-  <td>@d.S("reason")</td><td class="small">@d.S("author")</td></tr>
+  <td>@d.S("reason")</td><td class="small">@d.S("author")<br><a href="/koordinator/karar/@d.L("id")/tutanak" target="_blank" rel="noopener">Tutanak</a></td></tr>
 }
 </table>
 }

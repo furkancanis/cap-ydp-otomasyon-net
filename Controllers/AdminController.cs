@@ -19,7 +19,7 @@ public sealed class AdminController : AppController
 
     [HttpPost("/koordinator/kurallar"), Roles("koordinator")]
     public IActionResult RuleCreate() => Act(() => AdminService.CreateRuleSet(C, In("program_type", 3), In("title", 200), In("valid_from", 10),
-            FormPrefix("p"), In("note", 1000), In("activate") == "1"),
+            FormPrefix("p"), In("note", 1000), In("activate") == "1", FormPrefix("r")),
         "Yeni kural sürümü kaydedildi. Önceki sürümler ve geçmiş kontroller korunur.", "/koordinator/kurallar");
 
     [HttpPost("/koordinator/kurallar/{id:long}/aktif"), Roles("koordinator")]

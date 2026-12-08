@@ -24,18 +24,19 @@ def check(s, path, expect=200):
     return r
 
 c = login("koordinator", "Koordinator123!")
-pages = ["/koordinator", "/koordinator/onay", "/koordinator/ogrenciler", "/koordinator/ogrenciler?tur=CAP&q=kaya", "/koordinator/ogrenci/yeni",
+pages = ["/koordinator", "/koordinator/onay", "/koordinator/ogrenciler", "/koordinator/protokoller", "/koordinator/ogrenciler?tur=CAP&q=kaya", "/koordinator/ogrenci/yeni",
          "/koordinator/katalog", "/koordinator/katalog/1", "/koordinator/ders-talepleri", "/koordinator/donemler", "/koordinator/kurallar",
          "/koordinator/kurallar?yeni=CAP", "/koordinator/kurallar?yeni=YDP", "/koordinator/kullanicilar", "/koordinator/islem-kaydi",
          "/koordinator/islem-kaydi?sayfa=2", "/koordinator/ayarlar", "/bildirimler", "/sifre", "/belge/1"]
-tabs = ["ozet", "liste", "dersler", "notlar", "belgeler", "mesajlar", "kartnotu", "gano", "kararlar", "kontroller", "gecmis"]
+tabs = ["ozet", "protokol", "liste", "dersler", "notlar", "belgeler", "mesajlar", "kartnotu", "gano", "kararlar", "kontroller", "gecmis"]
 for p in pages: check(c, p)
 for sid in range(1, 6):
     for t in tabs: check(c, f"/koordinator/ogrenci/{sid}?tab={t}")
+    for fp in ["protokol", "ders-kayit"]: check(c, f"/koordinator/ogrenci/{sid}/form/{fp}")
 r = c.get(BASE + "/koordinator/ogrenciler/disa-aktar"); assert r.status_code == 200 and "student_no" in r.text
 
 h = login("baskan", "Baskan123!")
-for p in ["/baskan", "/koordinator/ogrenciler", "/koordinator/katalog", "/koordinator/kurallar", "/koordinator/islem-kaydi", "/koordinator/donemler", "/koordinator/ders-talepleri"]:
+for p in ["/baskan", "/koordinator/ogrenciler", "/koordinator/katalog", "/koordinator/protokoller", "/koordinator/kurallar", "/koordinator/islem-kaydi", "/koordinator/donemler", "/koordinator/ders-talepleri"]:
     check(h, p)
 for t in tabs: check(h, f"/koordinator/ogrenci/1?tab={t}")
 for p in ["/koordinator", "/koordinator/onay", "/koordinator/kullanicilar", "/koordinator/ayarlar", "/ogrenci"]:
@@ -43,9 +44,9 @@ for p in ["/koordinator", "/koordinator/onay", "/koordinator/kullanicilar", "/ko
 
 for u in ["222101001", "232101002", "222101003", "212101004", "222101005"]:
     st = login(u, "Ogrenci123!")
-    for p in ["/ogrenci", "/ogrenci/dersler", "/ogrenci/notlar", "/ogrenci/belgeler", "/ogrenci/mesajlar", "/bildirimler"]:
+    for p in ["/ogrenci", "/ogrenci/dersler", "/ogrenci/notlar", "/ogrenci/belgeler", "/ogrenci/mesajlar", "/bildirimler", "/ogrenci/form/protokol", "/ogrenci/form/ders-kayit"]:
         check(st, p)
-    for p in ["/koordinator", "/koordinator/ogrenci/1", "/baskan", "/koordinator/islem-kaydi"]:
+    for p in ["/koordinator", "/koordinator/ogrenci/1", "/baskan", "/koordinator/islem-kaydi", "/koordinator/protokoller", "/koordinator/ogrenci/1/form/protokol"]:
         check(st, p, 403)
 print("smoke fails:", fails)
 sys.exit(1 if fails else 0)

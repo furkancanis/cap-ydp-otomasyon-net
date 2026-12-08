@@ -1,0 +1,11 @@
+@model FormModel
+@{
+    var s = Model.Student;
+    var tr = new System.Globalization.CultureInfo("tr-TR");
+}
+<table class="f-grid">
+  <tr><th>Öğrenci No</th><td>@s.S("student_no")</td><th>Adı Soyadı</th><td>@s.S("full_name").ToUpper(tr)</td></tr>
+  <tr><th>Anadal Fakülte / Bölüm</th><td colspan="3">@(s.IsNull("main_faculty") ? "" : s.S("main_faculty") + " / ")@s.S("main_department")</td></tr>
+  <tr><th>@(Model.IsCap ? "Çift Anadal" : "Yandal") Fakülte / Bölüm</th><td colspan="3">@Model.TargetFaculty / @Model.TargetDepartment</td></tr>
+  <tr><th>E-posta</th><td>@s.S("email")</td><th>Kabul dönemi</th><td>@s.S("adm_year") @s.S("adm_season")</td></tr>
+</table>

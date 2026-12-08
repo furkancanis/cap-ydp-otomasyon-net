@@ -1,0 +1,126 @@
+@{
+    var p = (Row)ViewBag.P;
+    var items = (List<Row>)ViewBag.Items;
+    var footnotes = (List<Row>)ViewBag.Footnotes;
+    var students = (long)ViewBag.Students;
+    var catalog = (List<Row>)ViewBag.Catalog;
+    var logs = (List<Row>)ViewBag.Logs;
+    var draft = p.S("state") == "taslak";
+    var canEdit = draft && Ctx.IsCoordinator;
+    var active = items.Where(i => i.S("state") == "aktif").ToList();
+    var bySem = active.GroupBy(i => i.IsNull("semester") ? 0 : i.I("semester")).OrderBy(g => g.Key);
+    var url = "/koordinator/protokol/" + p.L("id");
+}
+<div class="page-title">
+  <div><h1>@p.S("code") · sürüm @p.I("version_no") @ProtocolService.StateBadge(p.S("state"))</h1>
+    <div class="sub">@p.S("title")<br>Dayanak: @(p.IsNull("source_ref") ? "—" : p.S("source_ref")) · Yürürlük: @H.D(p.Dt("valid_from")) · Bağlı öğrenci: @students</div></div>
+  <div class="actions">
+    <a class="btn out" href="/koordinator/protokoller">Tüm sürümler</a>
+    @if (Ctx.IsCoordinator && p.S("state") == "yururlukte")
+    {
+      @H.ReasonPop(Ctx, "Yeni sürüm oluştur", url + "/yeni-surum", null, "out", "Taslak oluştur", "Değişikliğin nedeni ve dayanağı (ör. Bölüm kurulu kararı)")
+    }
+  </div>
+</div>
+
+@if (draft)
+{
+  <div class="alert warn">Bu sürüm <strong>taslak</strong>. Kalemleri düzenleyebilirsiniz; yürürlüğe alındığında değiştirilemez hale gelir ve önceki sürüm arşive alınır.</div>
+}
+else
+{
+  <div class="alert info">Bu sürüm @(p.S("state") == "yururlukte" ? "yürürlükte" : "arşivde") olduğu için değiştirilemez. Değişiklik için "Yeni sürüm oluştur" ile taslak açın.</div>
+}
+
+<div class="stats">
+  <div class="stat"><div class="v">@active.Count</div><div class="l">Protokol kalemi</div></div>
+  <div class="stat"><div class="v">@active.Count(i => i.S("item_type") == "ders")</div><div class="l">Belirli ders</div></div>
+  <div class="stat"><div class="v">@active.Count(i => i.S("item_type") == "secmeli")</div><div class="l">Teknik seçmeli yuvası</div></div>
+  <div class="stat ok"><div class="v">@H.Ects(active.Sum(i => i.Dec("ects")))</div><div class="l">Toplam AKTS</div></div>
+</div>
+
+<div class="card">
+  <div class="hd"><h3>Protokol kalemleri</h3></div>
+  <div class="bd flush"><div class="table-wrap"><table class="tbl">
+    <thead><tr><th class="num">#</th><th>Yy</th><th>Tür</th><th>Ders / yuva</th><th class="num">AKTS</th><th class="num">Dipnot</th>@if (canEdit) {<th></th>}</tr></thead>
+    @foreach (var g in bySem)
+    {
+      foreach (var i in g)
+      {
+        <tr>
+          <td class="num">@i.I("seq")</td><td>@(g.Key == 0 ? "—" : g.Key.ToString())</td>
+          <td>@(i.S("item_type") == "ders" ? "Ders" : "Teknik seçmeli yuvası")</td>
+          <td>@if (i.S("item_type") == "ders") {<span><code>@i.S("code")</code> @i.S("name")</span>} else {<em>@i.S("slot_label")</em>}</td>
+          <td class="num">@H.Ects(i.Dec("ects"))</td><td class="num">@(i.IsNull("footnote_no") ? "" : i.I("footnote_no").ToString())</td>
+          @if (canEdit)
+          {
+            <td class="nowrap">
+              <details class="pop"><summary class="btn sm out">Düzenle</summary><div class="pop-body">
+                <form method="post" action="@(url + "/kalem")">@H.Raw(H.CsrfField(Ctx))
+                  <input type="hidden" name="item_id" value="@i.L("id")"><input type="hidden" name="item_type" value="@i.S("item_type")">
+                  @if (i.S("item_type") == "ders") {<label>Ders kodu</label><input type="text" name="course_code" value="@i.S("code")" required>} else {<label>Yuva açıklaması</label><input type="text" name="slot_label" value="@i.S("slot_label")" required>}
+                  <label>Yarıyıl</label><input type="number" name="semester" min="1" max="12" value="@i.S("semester")">
+                  <label>AKTS</label><input type="text" name="ects" value="@H.Ects(i.Dec("ects"))" required>
+                  <label>Dipnot no</label><input type="number" name="footnote_no" min="1" max="99" value="@i.S("footnote_no")">
+                  <button class="btn sm" type="submit">Kaydet</button>
+                </form>
+              </div></details>
+              @H.ReasonPop(Ctx, "Çıkar", url + "/kalem/" + i.L("id") + "/cikar", null, "danger", "Kalemi çıkar", "Gerekçe (zorunlu)")
+            </td>
+          }
+        </tr>
+      }
+    }
+    <tfoot><tr><td colspan="4">Toplam</td><td class="num">@H.Ects(active.Sum(i => i.Dec("ects")))</td><td colspan="@(canEdit ? 2 : 1)"></td></tr></tfoot>
+  </table></div></div>
+</div>
+
+@if (canEdit)
+{
+<div class="grid2">
+  <div class="card"><div class="hd"><h3>Kalem ekle</h3></div><div class="bd">
+    <form method="post" action="@(url + "/kalem")">@H.Raw(H.CsrfField(Ctx))
+      <div class="form-grid">
+        <div><label for="it">Tür</label><select id="it" name="item_type"><option value="ders">Belirli ders</option><option value="secmeli">Teknik seçmeli yuvası</option></select></div>
+        <div><label for="cc">Ders kodu (belirli ders için)</label><input id="cc" type="text" name="course_code" list="katalog" maxlength="20"></div>
+        <div class="full"><label for="sl">Yuva açıklaması (seçmeli için)</label><input id="sl" type="text" name="slot_label" maxlength="150" placeholder="ör. 6. Yarıyıl Teknik Seçmeli Ders"></div>
+        <div><label for="se">Yarıyıl</label><input id="se" type="number" name="semester" min="1" max="12"></div>
+        <div><label for="ec">AKTS</label><input id="ec" type="text" name="ects" required inputmode="decimal"></div>
+        <div><label for="fo">Dipnot no</label><input id="fo" type="number" name="footnote_no" min="1" max="99"></div>
+      </div>
+      <datalist id="katalog">@foreach (var c in catalog) {<option value="@c.S("code")">@c.S("name")</option>}</datalist>
+      <button class="btn mt" type="submit">Ekle</button>
+    </form>
+  </div></div>
+  <div class="card"><div class="hd"><h3>Yürürlüğe al</h3></div><div class="bd">
+    <p class="small">Yürürlüğe alınan sürüm değiştirilemez. Aynı protokolün önceki yürürlükteki sürümü arşive alınır; o sürüme bağlı öğrenciler kendi sürümlerinde kalır.</p>
+    <form method="post" action="@(url + "/yururluk")" data-confirm="Bu sürüm yürürlüğe alınsın mı? Yürürlüğe alınan sürüm değiştirilemez.">@H.Raw(H.CsrfField(Ctx))
+      <label for="vf">Yürürlük tarihi</label><input id="vf" type="date" name="valid_from" required value="@Clock.Now().ToString("yyyy-MM-dd")">
+      <button class="btn ok mt" type="submit">Yürürlüğe al</button>
+    </form>
+  </div></div>
+</div>
+}
+
+@if (footnotes.Count > 0)
+{
+<div class="card">
+  <div class="hd"><h3>Dipnotlar (özel şartlı muafiyetler)</h3></div>
+  <div class="bd flush"><div class="table-wrap"><table class="tbl">
+    <thead><tr><th class="num">No</th><th>Ana dalda alınan ders</th><th>Muaf sayılan ders</th><th>Bağlı kalem</th><th>Metin</th></tr></thead>
+    @foreach (var f in footnotes)
+    {
+      <tr><td class="num"><strong>@f.I("footnote_no")</strong></td>
+        <td><code>@f.S("source_course_code")</code> @f.S("source_course_name")<br><small class="muted">@f.S("source_note")</small></td>
+        <td>@if (!f.IsNull("target_code")) {<span><code>@f.S("target_code")</code> @f.S("target_name")</span>} else {<span class="muted">Katalogda yok</span>}</td>
+        <td class="num">@(f.IsNull("item_seq") ? "—" : f.I("item_seq") + ". kalem")</td>
+        <td class="small">@f.S("text")</td></tr>
+    }
+  </table></div></div>
+</div>
+}
+
+<div class="card">
+  <div class="hd"><h3>Bu sürümün işlem geçmişi</h3></div>
+  <div class="bd flush">@await Html.PartialAsync("~/Views/Partials/_AuditTable.cshtml", new AuditTableModel(logs))</div>
+</div>

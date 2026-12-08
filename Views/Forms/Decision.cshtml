@@ -1,0 +1,18 @@
+@model FormModel
+@{
+    Layout = "~/Views/Forms/_FormLayout.cshtml";
+    var d = Model.Decision!;
+}
+@await Html.PartialAsync("~/Views/Forms/_FormHead.cshtml", Model)
+<main class="sheet">
+  @await Html.PartialAsync("~/Views/Forms/_StudentBox.cshtml", Model)
+  <table class="f-grid">
+    <tr><th>Karar türü</th><td>@L.Get(L.Decision, d.S("decision_type"))</td><th>Karar tarihi</th><td>@H.D(d.Dt("decision_date"))</td></tr>
+    <tr><th>Sayı / referans</th><td>@(d.IsNull("reference_no") ? "—" : d.S("reference_no"))</td><th>Dönem</th><td>@(d.IsNull("academic_year") ? "—" : d.S("academic_year") + " " + d.S("season"))</td></tr>
+    <tr><th>Önceki durum</th><td>@L.Get(L.StudentStatus, d.S("previous_status"))</td><th>Yeni durum</th><td>@L.Get(L.StudentStatus, d.S("new_status"))</td></tr>
+    <tr><th>Kayıt durumu</th><td colspan="3">@(d.S("state") == "gecerli" ? "Geçerli" : "İptal edildi")</td></tr>
+  </table>
+  <p class="f-text"><strong>Gerekçe:</strong> @d.S("reason")</p>
+  <p class="f-text small">Kararı sisteme işleyen: @d.S("author") · @H.Dt(d.Dt("created_at")). Sistem yalnızca uyarı üretir; karar koordinatörlüğe aittir.</p>
+  <table class="f-sign"><tr><td>Çift Anadal / Yandal Koordinatörü<br><span>&nbsp;</span><br>İmza</td><td>Bölüm Başkanı<br><span>&nbsp;</span><br>İmza</td></tr></table>
+</main>

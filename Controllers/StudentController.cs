@@ -37,7 +37,9 @@ public sealed class StudentController : AppController
         var rs = Rules.ActiveSet(C, s.S("program_type"));
         var cur = Terms.Current(C);
         ViewBag.S = s;
-        ViewBag.Progress = Progress.Compute(C, Sid, rs.Params);
+        var progress = Progress.Compute(C, Sid, rs.Params);
+        ViewBag.Progress = progress;
+        ViewBag.Proto = ProtocolService.Status(C, Sid, progress);
         ViewBag.PlanOther = C.Db.All("SELECT sc.*, c.code, c.name, c.ects, c.semester, c.category FROM student_courses sc JOIN courses c ON c.id = sc.course_id WHERE sc.student_id = @sid AND sc.state <> 'onaylandi' ORDER BY sc.id DESC", new { sid = Sid });
         ViewBag.Catalog = C.Db.All("SELECT id, code, name, ects, semester, category FROM courses WHERE is_active = 1 AND program_scope IN ('HER_IKISI', @type) ORDER BY code", new { type = s.S("program_type") });
         ViewBag.OpenTerms = C.Db.All("SELECT * FROM terms WHERE is_active = 1 AND sort_key >= @k ORDER BY sort_key LIMIT 3", new { k = cur?.I("sort_key") ?? 0 });

@@ -1,6 +1,7 @@
 @{
     var s = (Row)ViewBag.S;
     var progress = (ProgressInfo)ViewBag.Progress;
+    var proto = (ProtocolStatus?)ViewBag.Proto;
     var tab = (string)ViewBag.Tab;
     var ro = (bool)ViewBag.Ro;
     var unreadMsgs = (long)ViewBag.UnreadMsgs;
@@ -38,9 +39,18 @@
       </div>
     </div>
     <div class="grid3 mt">
+      @if (proto != null)
+      {
+      <div><div class="small muted">Protokol ilerlemesi (@proto.Protocol.S("code") · sürüm @proto.Protocol.I("version_no"))</div>
+        <progress class="pbar" max="100" value="@proto.Percent">@proto.Percent%</progress>
+        <div class="small">@H.Ects(proto.DoneEcts) / @H.Ects(proto.TotalEcts) AKTS tamamlandı · kalan @H.Ects(proto.RemainingEcts) AKTS@(proto.EmptySlots > 0 ? " · " + proto.EmptySlots + " boş seçmeli yuvası" : "")</div></div>
+      }
+      else
+      {
       <div><div class="small muted">Ders listesi ilerlemesi (AKTS)</div>
         <progress class="pbar" max="100" value="@progress.Percent">@progress.Percent%</progress>
         <div class="small">@H.Ects(progress.PlanEcts - progress.RemainingEcts) / @H.Ects(progress.PlanEcts) AKTS · %@progress.Percent</div></div>
+      }
       <div><div class="small muted">Program not ortalaması</div><div><strong>@H.Num(progress.Gpa)</strong> <small>(@progress.CompletedCount ders tamamlandı, @progress.RemainingCount ders kaldı)</small></div></div>
       <div><div class="small muted">Onay bekleyen</div><div><strong>@progress.PendingTotal</strong> işlem</div></div>
     </div>

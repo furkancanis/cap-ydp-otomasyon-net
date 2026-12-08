@@ -1,0 +1,38 @@
+@model FormModel
+@{
+    Layout = "~/Views/Forms/_FormLayout.cshtml";
+    var f = Model.Footnote;
+    var x = Model.Exemption;
+}
+@await Html.PartialAsync("~/Views/Forms/_FormHead.cshtml", Model)
+<main class="sheet">
+  @await Html.PartialAsync("~/Views/Forms/_StudentBox.cshtml", Model)
+  @if (f == null)
+  {
+    <p class="f-text empty">Öğrencinin bağlı olduğu protokolde özel şartlı (dipnotlu) ders bulunmuyor.</p>
+  }
+  else
+  {
+    <p class="f-text">Çift anadal ders protokolünün @f.I("footnote_no") numaralı dipnotu kapsamında, anadal programımda aldığım ve başarılı olduğum aşağıdaki dersin karşılığı olan çift anadal dersinden muaf sayılmamı arz ederim.<br><small>Protokol: @Model.Protocol</small></p>
+    <table class="f-list">
+      <thead><tr><th></th><th class="code">Ders Kodu</th><th>Dersin Adı</th><th class="ects">Not</th><th>Dönem</th></tr></thead>
+      <tr><th>Anadalda alınan ders</th><td class="code">@f.S("source_course_code")</td><td>@H.TrUpper(f.S("source_course_name"))</td>
+        <td class="ects">@(x?.S("source_grade") ?? "")</td><td>@(x == null ? "" : x.S("academic_year") + " " + x.S("season"))</td></tr>
+      <tr><th>Muaf sayılan ders</th><td class="code">@f.S("target_code")</td><td>@(f.IsNull("target_name") ? "" : H.TrUpper(f.S("target_name")))</td><td class="ects">@(x != null ? "MUAF" : "")</td><td></td></tr>
+    </table>
+    <p class="f-text small">Dipnot metni: @f.S("text")</p>
+    @if (x != null) {<p class="f-text small">Sistem kaydı: muafiyet @H.D(x.Dt("created_at")) tarihinde işlendi.</p>}
+  }
+  <table class="f-sign">
+    <tr>
+      <td>Öğrenci<br><span>@Model.Student.S("full_name")</span><br>Tarih / İmza</td>
+      <td>Çift Anadal Koordinatörü<br><span>&nbsp;</span><br>Uygundur / İmza</td>
+      <td>Çift Anadal Bölüm Başkanı<br><span>&nbsp;</span><br>Uygundur / İmza</td>
+    </tr>
+  </table>
+  @if (Model.FootnoteTexts.Count > 1)
+  {
+    <div class="no-print f-other"><strong>Diğer dipnotlar:</strong>
+      <ul>@foreach (var t in Model.FootnoteTexts) {<li><a href="?dipnot=@(t.Split(')')[0])">@t</a></li>}</ul></div>
+  }
+</main>

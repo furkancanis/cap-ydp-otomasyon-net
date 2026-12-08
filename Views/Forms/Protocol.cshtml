@@ -1,0 +1,53 @@
+@model FormModel
+@{
+    Layout = "~/Views/Forms/_FormLayout.cshtml";
+    var cap = Model.IsCap;
+}
+@await Html.PartialAsync("~/Views/Forms/_FormHead.cshtml", Model)
+<main class="sheet">
+  @await Html.PartialAsync("~/Views/Forms/_StudentBox.cshtml", Model)
+  <p class="f-text">
+    @if (cap)
+    {
+      <text>Yukarıda bilgileri bulunan öğrencinin Selçuk Üniversitesi Çift Anadal Programı Yönergesi kapsamında bölümümüz çift anadal programına kabulü uygun görülmüş olup, mezuniyet için almak zorunda olduğu dersler aşağıda belirtilmiştir.</text>
+    }
+    else
+    {
+      <text>Yukarıda bilgileri bulunan öğrencinin Selçuk Üniversitesi Yandal Programı Yönergesi kapsamında bölümümüz yandal programına kabulü uygun görülmüş olup, yandal sertifikası için alacağı dersler aşağıda belirtilmiştir.</text>
+    }
+    @if (Model.Protocol != null) {<br><small>Protokol: @Model.Protocol</small>}
+  </p>
+  <table class="f-list">
+    <thead><tr><th class="n">#</th><th class="code">Ders Kodu</th><th class="ects">AKTS</th><th>Dersin Adı</th></tr></thead>
+    <tbody>
+    @{ var i = 0; }
+    @foreach (var l in Model.Lines)
+    {
+      i++;
+      <tr><td class="n">@i</td><td class="code">@l.Code</td><td class="ects">@l.Ects</td><td>@(l.Name)@if (l.Footnote != null) {<sup>@l.Footnote</sup>}</td></tr>
+    }
+    @if (Model.Lines.Count == 0)
+    {
+      <tr><td colspan="4" class="empty">Onaylı ders listesi bulunmuyor. Ders listesi koordinatör onayından sonra bu forma yansır.</td></tr>
+    }
+    </tbody>
+    <tfoot><tr><td colspan="2">TOPLAM AKTS</td><td class="ects">@H.Ects(Model.TotalEcts)</td><td></td></tr></tfoot>
+  </table>
+  @if (Model.FootnoteTexts.Count > 0)
+  {
+    <ol class="f-notes">@foreach (var t in Model.FootnoteTexts) {<li>@t</li>}</ol>
+  }
+  <table class="f-sign">
+    <tr>
+      <td>Öğrenci<br><span>@Model.Student.S("full_name")</span><br>İmza</td>
+      <td>Anadal Danışmanı<br><span>&nbsp;</span><br>İmza</td>
+      <td>@(cap ? "Çift Anadal" : "Yandal") Koordinatörü<br><span>&nbsp;</span><br>İmza</td>
+    </tr>
+    <tr>
+      <td>Anadal Bölüm Başkanı<br><span>&nbsp;</span><br>İmza</td>
+      <td>@(cap ? "Çift Anadal" : "Yandal") Bölüm Başkanı<br><span>&nbsp;</span><br>İmza</td>
+      <td>Tarih<br><span>.... / .... / 20....</span></td>
+    </tr>
+  </table>
+  <p class="f-foot">@(cap ? "Bu form 4 nüsha düzenlenir (Öğrenci, Anadal Bölüm, Çift Anadal Bölüm, Öğrenci İşleri)." : "Bu form 4 nüsha düzenlenir (Öğrenci, Anadal Bölüm, Yandal Bölüm, Öğrenci İşleri).")</p>
+</main>

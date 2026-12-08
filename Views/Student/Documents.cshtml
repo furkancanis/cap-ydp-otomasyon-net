@@ -7,7 +7,9 @@
     var open = requests.Where(r => r.S("state") is "bekliyor" or "reddedildi").ToList();
     var supersede = docs.Where(d => d.S("doc_type") != "mesaj_eki").Select(d => new KeyValuePair<string, string>(d.L("id").ToString(), d.S("title") + " (v" + d.I("version_no") + ")"));
 }
-<div class="page-title"><div><h1>Belgelerim</h1><div class="sub">İmzalı formlarınızı (anadalınızda imzalatıp tarayarak), transkriptlerinizi ve istenen belgeleri buradan yükleyin. Yüklenen belgeler silinemez.</div></div></div>
+<div class="page-title"><div><h1>Belgelerim</h1><div class="sub">İmzalı formlarınızı (anadalınızda imzalatıp tarayarak), transkriptlerinizi ve istenen belgeleri buradan yükleyin. Yüklenen belgeler silinemez.</div></div>
+  <div class="actions"><a class="btn out" href="/ogrenci/form/protokol" target="_blank" rel="noopener">Protokol formu</a><a class="btn out" href="/ogrenci/form/ders-kayit" target="_blank" rel="noopener">Ders kayıt formu</a>@if (ProtocolService.ForStudent(Ctx, Ctx.User!.StudentId ?? 0) != null) {<a class="btn out" href="/ogrenci/form/muafiyet" target="_blank" rel="noopener">Özel şartlı muafiyet formu</a>}</div>
+</div>
 
 @if (open.Count > 0)
 {

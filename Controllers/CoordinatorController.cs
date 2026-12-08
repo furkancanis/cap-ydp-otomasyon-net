@@ -256,7 +256,7 @@ public sealed class CoordinatorController : AppController
 
     public static readonly Dictionary<string, string> Tabs = new()
     {
-        ["ozet"] = "Özet", ["liste"] = "Ders Listesi", ["dersler"] = "Ders Geçmişi", ["notlar"] = "Not Onayları", ["belgeler"] = "Belgeler",
+        ["ozet"] = "Özet", ["protokol"] = "Protokol", ["liste"] = "Ders Listesi", ["dersler"] = "Ders Geçmişi", ["notlar"] = "Not Onayları", ["belgeler"] = "Belgeler",
         ["mesajlar"] = "Mesajlar", ["kartnotu"] = "Koordinatör Notları", ["gano"] = "GANO", ["kararlar"] = "Kararlar", ["kontroller"] = "Kural Kontrolleri", ["gecmis"] = "İşlem Geçmişi",
     };
 
@@ -282,7 +282,9 @@ public sealed class CoordinatorController : AppController
         ViewBag.Tab = tab;
         ViewBag.Ro = !C.IsCoordinator;
         ViewBag.Rs = rs;
-        ViewBag.Progress = Progress.Compute(C, id, rs.Params);
+        var progress = Progress.Compute(C, id, rs.Params);
+        ViewBag.Progress = progress;
+        ViewBag.Proto = ProtocolService.Status(C, id, progress);
         ViewBag.Account = C.Db.One("SELECT id, username, is_active, last_login_at, must_change_password, locked_until FROM users WHERE student_id = @id", new { id });
         ViewBag.UnreadMsgs = C.Db.Count("SELECT COUNT(*) FROM messages WHERE student_id = @id AND sender_role = 'ogrenci' AND read_at IS NULL", new { id });
         var sid = new { id };
@@ -292,6 +294,12 @@ public sealed class CoordinatorController : AppController
                 ViewBag.Eval = Rules.Evaluate(C, id, rs);
                 ViewBag.Gano = C.Db.One("SELECT g.*, t.academic_year, t.season FROM gano_records g JOIN terms t ON t.id = g.term_id WHERE g.student_id = @id AND g.state = 'gecerli' ORDER BY t.sort_key DESC, g.id DESC LIMIT 1", sid);
                 ViewBag.Terms = Terms.All(C);
+                break;
+            case "protokol":
+                ViewBag.Terms = Terms.All(C);
+                ViewBag.Scale = rs.Params.PassGrades;
+                ViewBag.Docs = C.Db.All("SELECT id, title, doc_type, created_at FROM documents WHERE student_id = @id AND state <> 'iptal' ORDER BY id DESC", sid);
+                ViewBag.Versions = C.Db.All("SELECT id, code, version_no, state, valid_from FROM protocols WHERE program_type = @t AND state <> 'taslak' ORDER BY code, version_no DESC", new { t = s.S("program_type") });
                 break;
             case "liste":
                 ViewBag.Items = C.Db.All("SELECT sc.*, c.code, c.name, c.ects, c.semester, c.category, u.full_name AS creator FROM student_courses sc JOIN courses c ON c.id = sc.course_id LEFT JOIN users u ON u.id = sc.created_by WHERE sc.student_id = @id ORDER BY CASE sc.state WHEN 'onay_bekliyor' THEN 0 WHEN 'onaylandi' THEN 1 ELSE 2 END, c.semester, c.code", sid);
@@ -391,6 +399,21 @@ public sealed class CoordinatorController : AppController
         var n = CourseService.AddProtocol(C, id);
         C.AddFlash("success", $"Protokol şablonundan {n} ders eklendi.");
     }, null, To(id, "liste"));
+
+    // ---- Protokol: yuva ataması, dipnot muafiyeti, sürüm ----
+    [HttpPost("/koordinator/liste/{pid:long}/yuva"), Roles("koordinator")]
+    public IActionResult PlanSlot(long pid) => ActTo(() => To(ProtocolService.AssignSlot(C, pid, InLong("item_id"), In("reason", 500)), "protokol"), "Seçmeli ders yuvası güncellendi.");
+
+    [HttpPost("/koordinator/ogrenci/{id:long}/muafiyet"), Roles("koordinator")]
+    public IActionResult ExemptionApply(long id) => Act(() => ProtocolService.ApplyExemption(C, id, InLong("footnote_id") ?? 0, InLong("term_id"), In("grade", 3), In("reason", 500), InLong("document_id")),
+        "Dipnot muafiyeti uygulandı; ders 'Muaf' olarak işlendi.", To(id, "protokol"));
+
+    [HttpPost("/koordinator/muafiyet/{xid:long}/iptal"), Roles("koordinator")]
+    public IActionResult ExemptionCancel(long xid) => ActTo(() => To(ProtocolService.CancelExemption(C, xid, In("reason", 500)), "protokol"), "Muafiyet iptal edildi (kayıt silinmedi).");
+
+    [HttpPost("/koordinator/ogrenci/{id:long}/protokol-surumu"), Roles("koordinator")]
+    public IActionResult StudentProtocol(long id) => Act(() => ProtocolService.ChangeStudentProtocol(C, id, InLong("protocol_id") ?? 0, In("reason", 500)),
+        "Öğrencinin protokol sürümü değiştirildi.", To(id, "protokol"));
 
     [HttpPost("/koordinator/liste/{pid:long}/karar"), Roles("koordinator")]
     public IActionResult PlanDecide(long pid) => Act(() => CourseService.PlanDecide(C, pid, In("karar") == "onay", In("reason", 500)), "İşlem kaydedildi.");

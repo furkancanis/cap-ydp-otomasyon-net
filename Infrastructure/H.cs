@@ -276,7 +276,8 @@ public static class Nav
             }));
             nav.Add(new NavGroup("Tanımlar", "book", new List<NavItem>
             {
-                new("/koordinator/katalog", "Ders Kataloğu", "book", 0, false, "Protokol dersleri ve AKTS"),
+                new("/koordinator/katalog", "Ders Kataloğu", "book", 0, false, "Bölüm dersleri ve AKTS"),
+                new("/koordinator/protokoller", "Ders Protokolleri", "file", 0, false, "Sürümlü ÇAP protokolü, yuvalar, dipnotlar"),
                 new("/koordinator/ders-talepleri", "Katalog Dışı Talepler", "inbox", reqs, false, "Öğrencilerden gelen talepler"),
                 new("/koordinator/donemler", "Akademik Dönemler", "calendar", 0, false, "Aktif dönem seçimi"),
                 new("/koordinator/kurallar", "Yönerge Kuralları", "scale", 0, false, "Sürümlü kural setleri"),
@@ -297,7 +298,8 @@ public static class Nav
             }));
             nav.Add(new NavGroup("Tanımlar", "book", new List<NavItem>
             {
-                new("/koordinator/katalog", "Ders Kataloğu", "book", 0, false, "Protokol dersleri"),
+                new("/koordinator/katalog", "Ders Kataloğu", "book", 0, false, "Bölüm dersleri"),
+                new("/koordinator/protokoller", "Ders Protokolleri", "file", 0, false, "Sürümlü ÇAP protokolü"),
                 new("/koordinator/ders-talepleri", "Ders Talepleri", "inbox", 0, false, "Katalog dışı talepler"),
                 new("/koordinator/donemler", "Akademik Dönemler", "calendar", 0, false, "Dönem listesi"),
                 new("/koordinator/kurallar", "Yönerge Kuralları", "scale", 0, false, "Kural sürümleri"),

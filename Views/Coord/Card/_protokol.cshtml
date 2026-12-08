@@ -1,0 +1,136 @@
+@{
+    var s = (Row)ViewBag.S;
+    var ro = (bool)ViewBag.Ro;
+    var proto = (ProtocolStatus?)ViewBag.Proto;
+    var terms = (List<Row>)ViewBag.Terms;
+    var passGrades = (List<string>)ViewBag.Scale;
+    var docs = (List<Row>)ViewBag.Docs;
+    var versions = (List<Row>)ViewBag.Versions;
+    var baseUrl = "/koordinator/ogrenci/" + s.L("id");
+}
+@if (proto == null)
+{
+  <div class="card"><div class="bd">
+    <div class="empty">
+      @if (s.S("program_type") == "CAP")
+      {
+        <text>Bu öğrenciye bağlı bir ders protokolü yok.</text>
+      }
+      else
+      {
+        <text>Yandal öğrencileri için sabit protokol yoktur; öğrencinin seçtiği dersler (en az 30 AKTS ve 6 ders) "Ders Listesi" sekmesinde izlenir.</text>
+      }
+    </div>
+    @if (!ro && s.S("program_type") == "CAP" && versions.Count > 0)
+    {
+      <form method="post" action="@(baseUrl + "/protokol-surumu")" class="form-row mt">
+        @H.Raw(H.CsrfField(Ctx))
+        <div><label for="pv">Protokol sürümü</label><select id="pv" name="protocol_id" required>
+          @foreach (var v in versions) {<option value="@v.L("id")">@(v.S("code") + " — sürüm " + v.I("version_no") + " (" + ProtocolService.States.GetValueOrDefault(v.S("state"), v.S("state")) + ")")</option>}
+        </select></div>
+        <div><label for="pvr">Gerekçe</label><input id="pvr" type="text" name="reason" required minlength="5" maxlength="500" placeholder="ör. Kabul protokolüne göre"></div>
+        <div class="w-auto"><button class="btn" type="submit">Protokolü bağla</button></div>
+      </form>
+    }
+  </div></div>
+}
+else
+{
+  <div class="actions mb">
+    <a class="btn out" href="@(baseUrl + "/form/protokol")" target="_blank" rel="noopener">Kabul ve Ders Protokol Formu</a>
+    <a class="btn out" href="@(baseUrl + "/form/ders-kayit")" target="_blank" rel="noopener">Ders Kayıt Formu (FORM01)</a>
+    @if (proto.Footnotes.Count > 0) {<a class="btn out" href="@(baseUrl + "/form/muafiyet")" target="_blank" rel="noopener">Özel Şartlı Muafiyet Formu</a>}
+    <a class="btn out" href="/koordinator/protokol/@proto.Protocol.L("id")">Protokol sürümünü görüntüle</a>
+  </div>
+
+  @await Html.PartialAsync("~/Views/Partials/_ProtocolTable.cshtml", proto)
+
+  @if (!ro)
+  {
+    var emptySlots = proto.Lines.Where(l => l.Type == "secmeli" && l.CourseId == null).ToList();
+    var filledSlots = proto.Lines.Where(l => l.Type == "secmeli" && l.CourseId != null && l.PlanId != null).ToList();
+    <div class="grid2">
+      <div class="card">
+        <div class="hd"><h3>Seçmeli dersleri yuvalara yerleştir</h3></div>
+        <div class="bd">
+          @if (proto.UnassignedElectives.Count == 0 && filledSlots.Count == 0)
+          {
+            <p class="muted mb0">Ders listesinde onaylı teknik seçmeli ders yok. Öğrenci seçmeli dersi listesine ekleyip koordinatör onayladığında boş yuvaya kendiliğinden yerleşir.</p>
+          }
+          @if (proto.UnassignedElectives.Count > 0)
+          {
+            <p class="small"><strong>Yuvaya yerleşmemiş seçmeliler:</strong> @string.Join(", ", proto.UnassignedElectives.Select(e => e.Code + " " + e.Name))</p>
+          }
+          @foreach (var e in proto.UnassignedElectives)
+          {
+            <form method="post" action="/koordinator/liste/@e.PlanId/yuva" class="form-row mb">
+              @H.Raw(H.CsrfField(Ctx))
+              <div><label>@e.Code @e.Name</label><select name="item_id" required><option value="">— Yuva seçin —</option>
+                @foreach (var l in emptySlots) {<option value="@l.ItemId">@(l.Seq + ". kalem — " + l.Label)</option>}
+              </select></div>
+              <div><label>Gerekçe</label><input type="text" name="reason" maxlength="500" placeholder="isteğe bağlı"></div>
+              <div class="w-auto"><button class="btn sm" type="submit">Yerleştir</button></div>
+            </form>
+          }
+          @if (filledSlots.Count > 0)
+          {
+            <details class="block"><summary>Yuvadan dersi geri al</summary>
+              @foreach (var l in filledSlots)
+              {
+                <div class="row-flex mb"><span class="small">@(l.Seq + ". kalem: " + l.Code + " " + l.Name)</span>
+                  @H.ReasonPop(Ctx, "Yuvadan al", "/koordinator/liste/" + l.PlanId + "/yuva", null, "danger", "Yuvadan al", "Gerekçe (zorunlu)")</div>
+              }
+            </details>
+          }
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="hd"><h3>Dipnot muafiyeti uygula</h3></div>
+        <div class="bd">
+          <form method="post" action="@(baseUrl + "/muafiyet")">
+            @H.Raw(H.CsrfField(Ctx))
+            <div class="form-grid">
+              <div class="full"><label for="fn">Dipnot (özel şart)</label><select id="fn" name="footnote_id" required><option value="">— Seçin —</option>
+                @foreach (var f in proto.Footnotes.Where(f => !proto.Exemptions.Any(x => x.L("footnote_id") == f.L("id") && x.S("state") == "gecerli")))
+                {
+                  <option value="@f.L("id")">@(f.I("footnote_no") + ") " + f.S("source_course_code") + " " + f.S("source_course_name") + " → " + (f.IsNull("target_code") ? "?" : f.S("target_code") + " " + f.S("target_name")))</option>
+                }
+              </select></div>
+              <div><label for="ft">Ana dal dersinin alındığı dönem</label><select id="ft" name="term_id" required>@H.TermOptions(terms, null, true)</select></div>
+              <div><label for="fg">Ana dal dersindeki not</label><select id="fg" name="grade"><option value="">— Belirtilmedi —</option>@foreach (var g in passGrades) {<option>@g</option>}</select></div>
+              <div class="full"><label for="fd">Muafiyet formu / belge</label><select id="fd" name="document_id"><option value="">— Belge seçmeden devam —</option>
+                @foreach (var d in docs) {<option value="@d.L("id")">@(d.S("title") + " (" + H.Dt(d.Dt("created_at")) + ")")</option>}
+              </select><div class="hint">Öğrencinin yüklediği "Özel Şartlı Derslerin Muafiyeti Formu" seçilebilir.</div></div>
+              <div class="full"><label for="fr">Gerekçe</label><input id="fr" type="text" name="reason" required minlength="5" maxlength="500" placeholder="ör. Ana dal transkriptinde 3302458 BB ile geçildiği görüldü"></div>
+            </div>
+            <button class="btn mt" type="submit">Muafiyeti uygula</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (proto.Exemptions.Count > 0)
+  {
+  <div class="card">
+    <div class="hd"><h3>Uygulanan muafiyetler</h3></div>
+    <div class="bd flush"><div class="table-wrap"><table class="tbl">
+      <thead><tr><th>Dipnot</th><th>Muaf ders</th><th>Ana dal dersi</th><th>Dönem / not</th><th>Gerekçe</th><th>İşleyen</th><th>Durum</th><th></th></tr></thead>
+      @foreach (var x in proto.Exemptions)
+      {
+        <tr class="@(x.S("state") == "iptal" ? "dim" : "")">
+          <td class="num">@x.I("footnote_no")</td>
+          <td><code>@x.S("code")</code> @x.S("name")</td>
+          <td><code>@x.S("source_course_code")</code> @x.S("source_course_name")</td>
+          <td class="small">@x.S("academic_year") @x.S("season") @x.S("source_grade")</td>
+          <td class="small">@x.S("reason")@if (x.S("state") == "iptal") {<br><em>İptal: @x.S("cancel_reason")</em>}</td>
+          <td class="small">@x.S("author")<br>@H.Dt(x.Dt("created_at"))</td>
+          <td>@H.Badge(x.S("state"))</td>
+          <td>@if (!ro && x.S("state") == "gecerli") {@H.ReasonPop(Ctx, "İptal et", "/koordinator/muafiyet/" + x.L("id") + "/iptal", null, "danger", "Muafiyeti iptal et", "İptal gerekçesi (zorunlu)")}</td>
+        </tr>
+      }
+    </table></div></div>
+  </div>
+  }
+}

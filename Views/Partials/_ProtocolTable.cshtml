@@ -1,0 +1,66 @@
+@model ProtocolStatus
+@{
+    var labels = new Dictionary<string, (string Cls, string Text)>
+    {
+        ["gecti"] = ("gecti", "Geçti"), ["muaf"] = ("muaf", "Muaf"), ["devam"] = ("alindi", "Devam ediyor"),
+        ["planlandi"] = ("planlandi", "Planlandı"), ["kaldi"] = ("kaldi", "Kaldı"), ["alinmadi"] = ("iptal", "Henüz alınmadı"), ["bos"] = ("bekliyor", "Yuva boş"),
+    };
+    var p = Model.Protocol;
+}
+<div class="card">
+  <div class="hd">
+    <h3>@p.S("title")</h3>
+    <span class="small muted">@p.S("code") · sürüm @p.I("version_no") · @ProtocolService.StateBadge(p.S("state")) · yürürlük @H.D(p.Dt("valid_from"))</span>
+  </div>
+  <div class="bd">
+    <div class="stats mb0">
+      <div class="stat"><div class="v">@H.Ects(Model.TotalEcts)</div><div class="l">Protokol toplamı (AKTS)</div></div>
+      <div class="stat ok"><div class="v">@H.Ects(Model.DoneEcts)</div><div class="l">Tamamlanan AKTS (@Model.DoneCount kalem)</div></div>
+      <div class="stat @(Model.RemainingEcts > 0 ? "warn" : "ok")"><div class="v">@H.Ects(Model.RemainingEcts)</div><div class="l">Kalan AKTS (@Model.RemainingCount kalem)</div></div>
+      <div class="stat @(Model.EmptySlots > 0 ? "warn" : "ok")"><div class="v">@Model.EmptySlots</div><div class="l">Boş teknik seçmeli yuvası</div></div>
+    </div>
+  </div>
+  <div class="bd flush">
+    <div class="table-wrap"><table class="tbl">
+      <thead><tr><th class="num">#</th><th>Yy</th><th>Protokol kalemi</th><th>Karşılayan ders</th><th class="num">AKTS</th><th>Durum</th><th>Not</th><th>Geçtiği dönem</th><th class="num">Deneme</th></tr></thead>
+      <tbody>
+      @foreach (var l in Model.Lines)
+      {
+        var lb = labels.TryGetValue(l.State, out var lbv) ? lbv : (Cls: "x", Text: l.State);
+        <tr>
+          <td class="num">@l.Seq</td>
+          <td>@(l.Semester?.ToString() ?? "—")</td>
+          <td>@if (l.Type == "ders") {<span>@l.Label</span>} else {<span><em>@l.Label</em></span>}@if (l.Footnote != null) {<sup title="Protokol dipnotu @l.Footnote"> @l.Footnote</sup>}</td>
+          <td>@if (l.Code != null) {<span><code>@l.Code</code> @(l.Type == "secmeli" ? l.Name : "")</span>} else {<span class="muted">—</span>}</td>
+          <td class="num">@H.Ects(l.Ects)</td>
+          <td>@H.Badge(lb.Cls, lb.Text)</td>
+          <td><strong>@(l.Grade ?? "")</strong></td>
+          <td class="nowrap small">@(l.PassedTerm ?? "—")</td>
+          <td class="num">@l.Attempts</td>
+        </tr>
+      }
+      </tbody>
+      <tfoot><tr><td colspan="4">Toplam</td><td class="num">@H.Ects(Model.TotalEcts)</td><td colspan="4"></td></tr></tfoot>
+    </table></div>
+  </div>
+</div>
+
+@if (Model.Footnotes.Count > 0)
+{
+<div class="card">
+  <div class="hd"><h3>Özel şartlar (protokol dipnotları)</h3><span class="small muted">Koşulu sağlayan öğrenci, Özel Şartlı Derslerin Muafiyeti Formu ile başvurur; koordinatör onaylar.</span></div>
+  <div class="bd flush"><div class="table-wrap"><table class="tbl">
+    <thead><tr><th class="num">Dipnot</th><th>Ana dalda alınan ders</th><th>Muaf sayılan ders</th><th>Durum</th></tr></thead>
+    @foreach (var f in Model.Footnotes)
+    {
+      var x = Model.Exemptions.FirstOrDefault(e => e.L("footnote_id") == f.L("id") && e.S("state") == "gecerli");
+      <tr>
+        <td class="num"><strong>@f.I("footnote_no")</strong></td>
+        <td><code>@f.S("source_course_code")</code> @f.S("source_course_name") <small class="muted">(@f.S("source_note"))</small></td>
+        <td>@if (!f.IsNull("target_code")) {<span><code>@f.S("target_code")</code> @f.S("target_name")</span>} else {<span class="muted">Katalogda tanımlı değil</span>}</td>
+        <td>@if (x != null) {@H.Badge("muaf", "Uygulandı")} else {<span class="small muted">Uygulanmadı</span>}</td>
+      </tr>
+    }
+  </table></div></div>
+</div>
+}

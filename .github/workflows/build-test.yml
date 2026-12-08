@@ -78,6 +78,13 @@ jobs:
           echo "===== YÖNETİM TESTLERİ =====" >> results.txt
           python3 tests/admin_flow.py http://127.0.0.1:8080 2>&1 | tee -a results.txt
 
+      - name: Protokol, kural ve form testleri
+        if: always() && steps.run.outcome == 'success'
+        run: |
+          set -o pipefail
+          echo "===== PROTOKOL / FORM TESTLERİ =====" >> results.txt
+          python3 tests/protocol_flow.py http://127.0.0.1:8080 2>&1 | tee -a results.txt
+
       - name: Sonuçları yayınla
         if: always()
         env:

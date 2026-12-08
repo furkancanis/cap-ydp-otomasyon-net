@@ -1,0 +1,53 @@
+@model FormModel
+@{
+    Layout = "~/Views/Forms/_FormLayout.cshtml";
+    var t = Model.Term;
+    var season = t?.S("season") ?? "";
+}
+<div class="toolbar no-print">
+  <form method="get" class="tb-form">
+    <label for="donem">Dönem</label>
+    <select id="donem" name="donem" data-autosubmit>
+      @foreach (var x in Model.Terms)
+      {
+        <option value="@x.L("id")" selected="@(t != null && x.L("id") == t.L("id"))">@x.S("academic_year") @x.S("season")</option>
+      }
+      @if (Model.Terms.Count == 0) {<option value="">Ders kaydı yok</option>}
+    </select>
+    <noscript><button class="tb-btn" type="submit">Göster</button></noscript>
+  </form>
+</div>
+@await Html.PartialAsync("~/Views/Forms/_FormHead.cshtml", Model)
+<main class="sheet">
+  <p class="f-code">@(Model.IsCap ? "FORM01" : "")</p>
+  @await Html.PartialAsync("~/Views/Forms/_StudentBox.cshtml", Model)
+  <table class="f-grid">
+    <tr><th>Öğretim Yılı</th><td>@(t?.S("academic_year") ?? "20.... - 20....")</td><th>Dönemi</th>
+      <td><span class="box">@(season == "Güz" ? "X" : "")</span> Güz &nbsp; <span class="box">@(season == "Bahar" ? "X" : "")</span> Bahar @if (season is not ("" or "Güz" or "Bahar")) {<span> &nbsp; @season</span>}</td></tr>
+  </table>
+  <p class="f-text">@(Model.IsCap ? "Çift anadal programı kapsamında" : "Yandal programı kapsamında") yukarıda belirtilen dönemde aşağıdaki derslere kayıt olmak istiyorum.</p>
+  <table class="f-list">
+    <thead><tr><th class="n">#</th><th class="code">Ders Kodu</th><th class="ects">AKTS</th><th>Dersin Adı</th></tr></thead>
+    <tbody>
+    @{ var i = 0; }
+    @foreach (var l in Model.Lines)
+    {
+      i++;
+      <tr><td class="n">@i</td><td class="code">@l.Code</td><td class="ects">@l.Ects</td><td>@l.Name</td></tr>
+    }
+    @for (var k = Model.Lines.Count; k < Math.Max(8, Model.Lines.Count); k++)
+    {
+      <tr class="blank"><td class="n">@(k + 1)</td><td></td><td></td><td></td></tr>
+    }
+    </tbody>
+    <tfoot><tr><td colspan="2">TOPLAM AKTS</td><td class="ects">@H.Ects(Model.TotalEcts)</td><td></td></tr></tfoot>
+  </table>
+  <table class="f-sign">
+    <tr>
+      <td>Öğrenci<br><span>@Model.Student.S("full_name")</span><br>Tarih / İmza</td>
+      <td>Anadal Danışmanı<br><span>&nbsp;</span><br>Tarih / İmza</td>
+      <td>@(Model.IsCap ? "Çift Anadal" : "Yandal") Koordinatörü<br><span>&nbsp;</span><br>Tarih / İmza</td>
+    </tr>
+  </table>
+  <p class="f-foot">Bu form 3 nüsha düzenlenir: Öğrenci, Anadal Danışmanı, @(Model.IsCap ? "Çift Anadal" : "Yandal") Koordinatörü.</p>
+</main>

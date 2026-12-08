@@ -1,5 +1,6 @@
 @{
     var p = (ProgressInfo)ViewBag.Progress;
+    var proto = (ProtocolStatus?)ViewBag.Proto;
     var planOther = (List<Row>)ViewBag.PlanOther;
     var catalog = (List<Row>)ViewBag.Catalog;
     var openTerms = (List<Row>)ViewBag.OpenTerms;
@@ -16,7 +17,16 @@
         .ToList();
     long? firstTerm = openTerms.Count > 0 ? openTerms[0].L("id") : null;
 }
-<div class="page-title"><div><h1>Derslerim</h1><div class="sub">Girdiğiniz her kayıt koordinatör onayına gider; onaylanan kayıt kilitlenir ve değiştirilemez.</div></div></div>
+<div class="page-title"><div><h1>Derslerim</h1><div class="sub">Girdiğiniz her kayıt koordinatör onayına gider; onaylanan kayıt kilitlenir ve değiştirilemez.</div></div>
+  @if (proto != null) {<div class="actions"><a class="btn out" href="/ogrenci/form/protokol" target="_blank" rel="noopener">Kabul ve Ders Protokol Formu</a><a class="btn out" href="/ogrenci/form/ders-kayit" target="_blank" rel="noopener">Ders Kayıt Formu (FORM01)</a></div>}
+  else {<div class="actions"><a class="btn out" href="/ogrenci/form/protokol" target="_blank" rel="noopener">Yandal Kabul ve Ders Protokol Formu</a><a class="btn out" href="/ogrenci/form/ders-kayit" target="_blank" rel="noopener">Yandal Ders Kayıt Formu</a></div>}
+</div>
+
+@if (proto != null)
+{
+  @await Html.PartialAsync("~/Views/Partials/_ProtocolTable.cshtml", proto)
+  <p class="small muted">Teknik seçmeli yuvaları, aşağıdan ders listenize eklediğiniz teknik seçmeli dersler koordinatörce onaylandığında dolar. Dipnotlardaki özel şartı sağlıyorsanız "Belgelerim" sayfasından Özel Şartlı Derslerin Muafiyeti Formu'nu yükleyin.</p>
+}
 
 <div class="grid2">
   <div class="card">

@@ -189,18 +189,28 @@ public static class CourseService
         {
             Notify.Coordinators(c, st.S("full_name") + " ders listesine " + co.S("code") + " ekledi (onay bekliyor).", "/koordinator/ogrenci/" + studentId + "?tab=liste");
         }
+        else if (co.S("category") == "teknik_secmeli")
+        {
+            ProtocolService.SyncStudent(c, studentId);
+        }
         return id;
     }
 
-    /// <summary>Varsayılan ÇAP protokolündeki tüm dersleri listeye ekler</summary>
+    /// <summary>Öğrencinin protokol sürümündeki tüm zorunlu dersleri listeye ekler (seçmeli yuvalar öğrenci seçtikçe dolar)</summary>
     public static int AddProtocol(IAppCtx c, long studentId)
     {
-        var n = 0;
-        foreach (var co in c.Db.All("SELECT id FROM courses WHERE in_cap_protocol = 1 AND is_active = 1 ORDER BY semester, code"))
+        var proto = ProtocolService.ForStudent(c, studentId);
+        if (proto == null)
         {
-            if (c.Db.Scalar("SELECT id FROM student_courses WHERE student_id = @sid AND course_id = @cid AND state IN ('onay_bekliyor','onaylandi')", new { sid = studentId, cid = co.L("id") }) == null)
+            ProtocolService.AssignToStudent(c, studentId);
+            proto = ProtocolService.ForStudent(c, studentId) ?? throw new UserError("Yürürlükte bir protokol yok. Önce Tanımlar > Ders Protokolleri sayfasından protokolü yürürlüğe alın.");
+        }
+        var n = 0;
+        foreach (var it in ProtocolService.Items(c, proto.L("id")).Where(i => i.S("item_type") == "ders" && !i.IsNull("course_id")))
+        {
+            if (c.Db.Scalar("SELECT id FROM student_courses WHERE student_id = @sid AND course_id = @cid AND state IN ('onay_bekliyor','onaylandi')", new { sid = studentId, cid = it.L("course_id") }) == null)
             {
-                PlanAdd(c, studentId, co.L("id"), "Protokol şablonundan eklendi");
+                PlanAdd(c, studentId, it.L("course_id"), $"Protokolden eklendi ({proto.S("code")} sürüm {proto.I("version_no")})");
                 n++;
             }
         }
@@ -219,6 +229,10 @@ public static class CourseService
         c.Db.Update("student_courses", new Data { ["state"] = state, ["decided_by"] = c.User!.Id, ["decided_at"] = Clock.Now(), ["reject_reason"] = approve ? null : reason }, "id = @id", new { id });
         Audit.Log(c, approve ? "plan_approve" : "plan_reject", "student_course", id, p.L("student_id"), new Data { ["state"] = "onay_bekliyor" }, new Data { ["state"] = state, ["ders"] = p.S("code") }, reason == "" ? null : reason);
         Notify.Student(c, p.L("student_id"), "Ders listesi: " + p.S("code") + " " + (approve ? "onaylandı." : "reddedildi. Gerekçe: " + reason), "/ogrenci/dersler");
+        if (approve)
+        {
+            ProtocolService.SyncStudent(c, p.L("student_id"));
+        }
         return p.L("student_id");
     }
 

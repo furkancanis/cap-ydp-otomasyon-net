@@ -97,6 +97,11 @@ public sealed class RuleSet
     public int VersionNo { get; init; }
     public string Title { get; init; } = "";
     public RuleParams Params { get; init; } = new(new JsonObject());
+    /// <summary>Bu sürümde her kural için kayıtlı yönerge maddesi (dayanak)</summary>
+    public Dictionary<string, string> Refs { get; init; } = new();
+
+    /// <summary>Kuralın bu sürümdeki dayanağı; kayıtlı değilse tanımdaki varsayılan</summary>
+    public string Ref(string key) => Refs.TryGetValue(key, out var r) && !string.IsNullOrWhiteSpace(r) ? r : Rules.DefaultRef(ProgramType, key);
 }
 
 /// <summary>
@@ -148,6 +153,34 @@ public static class Rules
             ("kosullu_notlar", "Koşullu geçer harf notları", "json", "Selçuk Ün. Eğitim-Öğretim Yönetmeliği"),
         },
     };
+
+    public static string DefaultRef(string type, string key) =>
+        ParamDefs.TryGetValue(type, out var defs) ? defs.FirstOrDefault(d => d.Key == key).Ref ?? "" : "";
+
+    /// <summary>Sürüm kaydındaki dayanak JSON'unu okur</summary>
+    public static Dictionary<string, string> ParseRefs(string? json)
+    {
+        var d = new Dictionary<string, string>();
+        if (string.IsNullOrWhiteSpace(json))
+        {
+            return d;
+        }
+        try
+        {
+            if (JsonNode.Parse(json) is JsonObject o)
+            {
+                foreach (var kv in o)
+                {
+                    d[kv.Key] = kv.Value?.GetValue<string>() ?? "";
+                }
+            }
+        }
+        catch (Exception)
+        {
+            // bozuk kayıt: varsayılan dayanaklar kullanılır
+        }
+        return d;
+    }
 
     public static JsonObject Defaults(string type)
     {
@@ -224,6 +257,7 @@ public static class Rules
             VersionNo = r?.I("version_no") ?? 0,
             Title = r?.S("title") ?? "Varsayılan",
             Params = new RuleParams(normalized),
+            Refs = ParseRefs(r?.Sn("refs")),
         };
         c.Cache[key] = rs;
         return rs;
@@ -299,7 +333,7 @@ public static class Rules
                 }
             }
             var currentTaken = taken.Contains(current.L("id"));
-            var refText = isCap ? "ÇAP Yön. 9/d" : "YDP Yön. 7/4";
+            var refText = rs.Ref("ardisik_ders_almama_limiti");
             if (maxRun >= limit)
             {
                 Add("DERS_ALMAMA", "kritik", "Üst üste ders almama", $"Öğrenci üst üste {maxRun} dönem ders almamış ({string.Join(", ", worst)}). Sınır: {limit} dönem. Kayıt silme koşulu oluşmuş olabilir.", refText);
@@ -336,13 +370,20 @@ public static class Rules
             var below = byTerm.Values.Where(g => g.Dec("gano") < esik).ToList();
             var belowAlt = byTerm.Values.Where(g => g.Dec("gano") < alt).ToList();
             var txt = string.Join(", ", below.Select(g => g.S("academic_year") + " " + g.S("season") + ": " + H.Num(g.Dec("gano"))));
-            if (below.Count > hak)
+            var ganoRef = rs.Ref("anadal_gano_esik");
+            if (belowAlt.Count > 0)
             {
-                Add("GANO", "kritik", "Ana dal GANO eşiği", $"Ana dal GANO {below.Count} kez {H.Num(esik)} altına düşmüş ({txt}). Yönergeye göre kayıt silme koşulu oluşmuş olabilir.", "ÇAP Yön. 9/e");
+                // md. 9/e: bir defalık düşüş hakkı yalnızca alt sınıra (2,50) kadardır; altına düşmek hakkı aşar
+                var altTxt = string.Join(", ", belowAlt.Select(g => g.S("academic_year") + " " + g.S("season") + ": " + H.Num(g.Dec("gano"))));
+                Add("GANO", "kritik", "Ana dal GANO alt sınırı", $"Ana dal GANO {H.Num(alt)} altına düşmüş ({altTxt}). Bir defalık hak yalnızca {H.Num(alt)}–{H.Num(esik)} aralığı için tanınır; kayıt silme koşulu oluşmuş olabilir.", rs.Ref("anadal_gano_tek_sefer_alt"));
+            }
+            else if (below.Count > hak)
+            {
+                Add("GANO", "kritik", "Ana dal GANO eşiği", $"Ana dal GANO {below.Count} kez {H.Num(esik)} altına düşmüş ({txt}). Yönergeye göre kayıt silme koşulu oluşmuş olabilir.", ganoRef);
             }
             else if (below.Count > 0)
             {
-                Add("GANO", "uyari", "Ana dal GANO eşiği", $"Ana dal GANO bir kez {H.Num(esik)} altına düşmüş ({txt})" + (belowAlt.Count > 0 ? " (" + H.Num(alt) + " altında)" : "") + ". Bir defalık hak kullanıldı; tekrar " + H.Num(esik) + " altına düşerse kayıt silinir.", "ÇAP Yön. 9/e");
+                Add("GANO", "uyari", "Ana dal GANO eşiği", $"Ana dal GANO bir kez {H.Num(esik)} altına düşmüş ({txt}); {H.Num(alt)} alt sınırının üstünde olduğu için bir defalık hak kullanıldı. Tekrar {H.Num(esik)} altına düşerse kayıt silinir.", ganoRef);
             }
             else
             {
@@ -354,7 +395,7 @@ public static class Rules
             var min = p.N("anadal_gano_min");
             if (latestGano < min)
             {
-                Add("GANO", "kritik", "Ana dal GANO alt sınırı", $"Son ana dal GANO {H.Num(latestGano)}, alt sınır {H.Num(min)}. Yönergeye göre yandal kaydı silinir.", "YDP Yön. 7/5");
+                Add("GANO", "kritik", "Ana dal GANO alt sınırı", $"Son ana dal GANO {H.Num(latestGano)}, alt sınır {H.Num(min)}. Yönergeye göre yandal kaydı silinir.", rs.Ref("anadal_gano_min"));
             }
             else
             {
@@ -379,11 +420,11 @@ public static class Rules
             var lim = p.I("program_ortalama_ardisik_donem");
             if (consec >= lim)
             {
-                Add("ORTALAMA", "kritik", "Yandal ortalaması", $"Yandal not ortalaması üst üste {consec} dönem {H.Num(pmin)} altında. Yönergeye göre kayıt silinir.", "YDP Yön. 7/6");
+                Add("ORTALAMA", "kritik", "Yandal ortalaması", $"Yandal not ortalaması üst üste {consec} dönem {H.Num(pmin)} altında. Yönergeye göre kayıt silinir.", rs.Ref("program_ortalama_min"));
             }
             else if (consec > 0)
             {
-                Add("ORTALAMA", "uyari", "Yandal ortalaması", $"Yandal not ortalaması ({H.Num(prog.Gpa)}) {H.Num(pmin)} altında. Bir sonraki dönem de altında kalırsa kayıt silinir.", "YDP Yön. 7/6");
+                Add("ORTALAMA", "uyari", "Yandal ortalaması", $"Yandal not ortalaması ({H.Num(prog.Gpa)}) {H.Num(pmin)} altında. Bir sonraki dönem de altında kalırsa kayıt silinir.", rs.Ref("program_ortalama_min"));
             }
             else
             {
@@ -396,11 +437,11 @@ public static class Rules
             var hak = p.I("program_ortalama_ihlal_hakki");
             if (belowCount > hak)
             {
-                Add("ORTALAMA", "kritik", "ÇAP ortalaması", $"ÇAP not ortalaması {belowCount} dönem sonunda {H.Num(pmin)} altında kalmış. Kayıt silme koşulu oluşmuş olabilir.", "Yönetmelik 17/4");
+                Add("ORTALAMA", "kritik", "ÇAP ortalaması", $"ÇAP not ortalaması {belowCount} dönem sonunda {H.Num(pmin)} altında kalmış. Kayıt silme koşulu oluşmuş olabilir.", rs.Ref("program_ortalama_min"));
             }
             else if (belowCount > 0)
             {
-                Add("ORTALAMA", "uyari", "ÇAP ortalaması", $"ÇAP not ortalaması bir dönem sonunda {H.Num(pmin)} altına düşmüş (bir defalık hak). Güncel ortalama: {H.Num(prog.Gpa)}.", "Yönetmelik 17/4");
+                Add("ORTALAMA", "uyari", "ÇAP ortalaması", $"ÇAP not ortalaması bir dönem sonunda {H.Num(pmin)} altına düşmüş (bir defalık hak). Güncel ortalama: {H.Num(prog.Gpa)}.", rs.Ref("program_ortalama_min"));
             }
             else
             {
@@ -413,12 +454,38 @@ public static class Rules
         }
 
         // --- 4. Ders listesi ---
-        if (isCap)
+        var proto = isCap ? ProtocolService.Status(c, studentId, prog) : null;
+        if (proto != null)
         {
+            // Protokol sürümüne bağlı kontrol: belirli dersler + teknik seçmeli yuvaları + dipnot muafiyetleri
+            var pref = "Protokol " + proto.Protocol.S("code") + " s." + proto.Protocol.I("version_no");
+            var need = p.N("gerekli_toplam_akts");
+            if (need > 0 && proto.TotalEcts != need)
+            {
+                Add("PROTOKOL_AKTS", "uyari", "Protokol toplamı ile kural uyuşmuyor", $"Öğrencinin bağlı olduğu protokolün toplamı {H.Ects(proto.TotalEcts)} AKTS, kural sürümündeki değer {H.Ects(need)} AKTS. Protokol veya kural sürümü gözden geçirilmeli.", rs.Ref("gerekli_toplam_akts"));
+            }
+            if (proto.EmptySlots > 0)
+            {
+                var bySem = proto.Lines.Where(l => l.Type == "secmeli" && l.CourseId == null).GroupBy(l => l.Semester ?? 0).OrderBy(g => g.Key)
+                    .Select(g => (g.Key > 0 ? g.Key + ". yy: " : "") + g.Count());
+                Add("SECMELI", "uyari", "Boş teknik seçmeli yuvası", $"Protokoldeki {proto.EmptySlots} teknik seçmeli yuvasına henüz onaylı ders atanmamış ({string.Join(", ", bySem)}).", pref);
+            }
+            if (proto.UnassignedElectives.Count > 0)
+            {
+                Add("SECMELI_FAZLA", "bilgi", "Yuvaya yerleşmeyen seçmeli", $"{proto.UnassignedElectives.Count} onaylı teknik seçmeli ders bir yuvaya atanamadı (yuvalar dolu ya da yarıyıl uyuşmuyor). Koordinatör yuva atamasını kontrol etmeli.", pref);
+            }
+            if (proto.RemainingCount > 0)
+            {
+                Add("PROTOKOL", "bilgi", "Protokol ilerlemesi", $"{proto.DoneCount}/{proto.Lines.Count} kalem tamamlandı ({H.Ects(proto.DoneEcts)} / {H.Ects(proto.TotalEcts)} AKTS); kalan {H.Ects(proto.RemainingEcts)} AKTS.", pref);
+            }
+        }
+        else if (isCap)
+        {
+            Add("PROTOKOL_YOK", "uyari", "Protokol bağlı değil", "Öğrenci bir ders protokolü sürümüne bağlı değil; ders listesi kural sürümündeki sayılarla kontrol edildi.", "Protokol");
             var need = p.N("gerekli_toplam_akts");
             if (prog.PlanEcts < need)
             {
-                Add("PLAN", "uyari", "Ders listesi eksik", $"Onaylı ders listesindeki toplam AKTS {H.Ects(prog.PlanEcts)}, protokol gereği {H.Ects(need)} AKTS olmalı.", "Protokol");
+                Add("PLAN", "uyari", "Ders listesi eksik", $"Onaylı ders listesindeki toplam AKTS {H.Ects(prog.PlanEcts)}, protokol gereği {H.Ects(need)} AKTS olmalı.", rs.Ref("gerekli_toplam_akts"));
             }
             foreach (var kv in p.Map("teknik_secmeli_sayilari"))
             {
@@ -426,13 +493,13 @@ public static class Rules
                 var have = prog.ElectivesBySem.TryGetValue(sem, out var hv) ? hv : 0;
                 if (have < (int)kv.Value)
                 {
-                    Add("SECMELI_" + kv.Key, "uyari", $"{kv.Key}. yarıyıl teknik seçmeli", $"Ders listesinde {kv.Key}. yarıyıl teknik seçmeli ders sayısı {have}, protokol gereği {(int)kv.Value} olmalı.", "Protokol");
+                    Add("SECMELI_" + kv.Key, "uyari", $"{kv.Key}. yarıyıl teknik seçmeli", $"Ders listesinde {kv.Key}. yarıyıl teknik seçmeli ders sayısı {have}, protokol gereği {(int)kv.Value} olmalı.", rs.Ref("teknik_secmeli_sayilari"));
                 }
             }
         }
         else if (prog.PlanCount < p.I("min_ders_sayisi") || prog.PlanEcts < p.N("min_akts"))
         {
-            Add("PLAN", "uyari", "Ders listesi yönerge alt sınırının altında", $"Onaylı ders listesi: {prog.PlanCount} ders / {H.Ects(prog.PlanEcts)} AKTS. En az {p.I("min_ders_sayisi")} ders ve {H.Ects(p.N("min_akts"))} AKTS olmalı.", "YDP Yön. 5/g");
+            Add("PLAN", "uyari", "Ders listesi yönerge alt sınırının altında", $"Onaylı ders listesi: {prog.PlanCount} ders / {H.Ects(prog.PlanEcts)} AKTS. En az {p.I("min_ders_sayisi")} ders ve {H.Ects(p.N("min_akts"))} AKTS olmalı.", rs.Ref("min_akts"));
         }
 
         // --- 5. Azami süre ---
@@ -443,11 +510,11 @@ public static class Rules
                 new { a = admission.I("sort_key"), b = current.I("sort_key") });
             if (elapsed > maxTerms)
             {
-                Add("SURE", "kritik", "Azami süre", $"Öğrenci {elapsed}. yarıyılında; azami süre {maxTerms} yarıyıl aşılmış.", "2547 s. K. 44/c");
+                Add("SURE", "kritik", "Azami süre", $"Öğrenci {elapsed}. yarıyılında; azami süre {maxTerms} yarıyıl aşılmış.", rs.Ref("azami_sure_donem"));
             }
             else if (elapsed >= maxTerms - 1)
             {
-                Add("SURE", "uyari", "Azami süre yaklaşıyor", $"Öğrenci {elapsed}. yarıyılında; azami süre {maxTerms} yarıyıl.", "2547 s. K. 44/c");
+                Add("SURE", "uyari", "Azami süre yaklaşıyor", $"Öğrenci {elapsed}. yarıyılında; azami süre {maxTerms} yarıyıl.", rs.Ref("azami_sure_donem"));
             }
         }
 
@@ -479,18 +546,18 @@ public static class Rules
         var complete = prog.PlanCount > 0 && prog.RemainingCount == 0;
         if (isCap)
         {
-            complete = complete && prog.CompletedEcts >= p.N("gerekli_toplam_akts");
+            complete = proto != null ? proto.Lines.Count > 0 && proto.RemainingCount == 0 : complete && prog.CompletedEcts >= p.N("gerekli_toplam_akts");
             if (complete)
             {
                 var ganoOk = latestGano != null && latestGano >= p.N("mezuniyet_anadal_gano_min");
                 var avgOk = prog.Gpa != null && prog.Gpa >= p.N("program_ortalama_min");
                 if (ganoOk && avgOk)
                 {
-                    Add("MEZUNIYET", "bilgi", "Mezuniyet koşulları", "Tüm protokol dersleri tamamlanmış, GANO ve ortalama şartları sağlanıyor. Ana dal mezuniyeti teyit edildikten sonra mezuniyet kararı verilebilir.", "ÇAP Yön. 8/c-ç");
+                    Add("MEZUNIYET", "bilgi", "Mezuniyet koşulları", "Tüm protokol dersleri tamamlanmış, GANO ve ortalama şartları sağlanıyor. Ana dal mezuniyeti teyit edildikten sonra mezuniyet kararı verilebilir.", rs.Ref("mezuniyet_anadal_gano_min"));
                 }
                 else
                 {
-                    Add("MEZUNIYET", "uyari", "Mezuniyet koşulları", "Dersler tamamlanmış ancak " + (!ganoOk ? "ana dal GANO " + H.Num(p.N("mezuniyet_anadal_gano_min")) + " şartı " : "") + (!avgOk ? "ÇAP ortalama şartı " : "") + "sağlanmıyor.", "ÇAP Yön. 8/c");
+                    Add("MEZUNIYET", "uyari", "Mezuniyet koşulları", "Dersler tamamlanmış ancak " + (!ganoOk ? "ana dal GANO " + H.Num(p.N("mezuniyet_anadal_gano_min")) + " şartı " : "") + (!avgOk ? "ÇAP ortalama şartı " : "") + "sağlanmıyor.", rs.Ref("mezuniyet_anadal_gano_min"));
                 }
             }
         }
@@ -499,7 +566,7 @@ public static class Rules
             var avgOk = prog.Gpa != null && prog.Gpa >= p.N("sertifika_ortalama_min");
             Add("SERTIFIKA", avgOk ? "bilgi" : "uyari", "Sertifika koşulları",
                 avgOk ? "Yandal dersleri tamamlanmış ve ortalama şartı sağlanıyor. Ana dal mezuniyeti sonrası sertifika kararı verilebilir."
-                      : "Dersler tamamlanmış ancak yandal ortalaması " + H.Num(p.N("sertifika_ortalama_min")) + " altında.", "YDP Yön. 7/8");
+                      : "Dersler tamamlanmış ancak yandal ortalaması " + H.Num(p.N("sertifika_ortalama_min")) + " altında.", rs.Ref("sertifika_ortalama_min"));
         }
 
         var order = new Dictionary<string, int> { ["ok"] = 0, ["bilgi"] = 1, ["uyari"] = 2, ["kritik"] = 3 };
@@ -518,6 +585,13 @@ public static class Rules
             ["gpa"] = prog.Gpa,
             ["latest_gano"] = latestGano,
         };
+        if (proto != null)
+        {
+            res.Stats["protocol"] = proto.Protocol.S("code") + " s." + proto.Protocol.I("version_no");
+            res.Stats["protocol_done_ects"] = proto.DoneEcts;
+            res.Stats["protocol_total_ects"] = proto.TotalEcts;
+            res.Stats["protocol_empty_slots"] = proto.EmptySlots;
+        }
         return res;
     }
 

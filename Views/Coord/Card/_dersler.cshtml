@@ -12,6 +12,7 @@
         .OrderByDescending(g => g.Key.Key)
         .ToList();
 }
+<div class="actions mb"><a class="btn sm out" href="@(baseUrl + "/form/ders-kayit")" target="_blank" rel="noopener">@(s.S("program_type") == "CAP" ? "Ders Kayıt Formu (FORM01)" : "Yandal Ders Kayıt Formu")</a><a class="btn sm out" href="@(baseUrl + "/form/protokol")" target="_blank" rel="noopener">Kabul ve Ders Protokol Formu</a></div>
 @if (!ro)
 {
 <div class="card">

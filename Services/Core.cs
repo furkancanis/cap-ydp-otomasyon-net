@@ -110,6 +110,10 @@ public static class Audit
         ["ruleset_create"] = "Yönerge kural sürümü oluşturdu", ["ruleset_activate"] = "Kural sürümünü yürürlüğe aldı",
         ["rule_check"] = "Kural kontrolü çalıştırdı", ["decision"] = "Karar verdi", ["decision_cancel"] = "Kararı iptal etti",
         ["setting_update"] = "Sistem ayarını güncelledi",
+        ["protocol_create"] = "Protokol oluşturdu", ["protocol_version"] = "Protokolün yeni sürümünü oluşturdu", ["protocol_activate"] = "Protokol sürümünü yürürlüğe aldı",
+        ["protocol_item_add"] = "Protokole kalem ekledi", ["protocol_item_update"] = "Protokol kalemini güncelledi", ["protocol_item_remove"] = "Protokol kalemini çıkardı",
+        ["protocol_slot_assign"] = "Seçmeli dersi protokol yuvasına yerleştirdi", ["protocol_student_change"] = "Öğrencinin protokol sürümünü değiştirdi",
+        ["exemption_apply"] = "Dipnot muafiyeti uyguladı", ["exemption_cancel"] = "Dipnot muafiyetini iptal etti",
     };
 }
 
