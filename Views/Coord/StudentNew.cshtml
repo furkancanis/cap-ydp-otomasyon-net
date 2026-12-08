@@ -68,5 +68,21 @@
     </form>
   </div>
 </div>
+<div class="card">
+  <div class="hd"><h3>Geriye dönük ders ve not girişi (CSV)</h3></div>
+  <div class="bd">
+    <p class="small">Sisteme geçmeden önceki dönemlerde alınmış dersler toplu olarak girilir. Kayıtlar "geriye dönük" işaretiyle onaylı girilir, işlem kaydına yazılır ve kural kontrolü yeniden çalışır. Aynı satır ikinci kez yüklenirse atlanır; hatalı satırlar diğerlerini etkilemez.</p>
+    <p class="small">Durum değerleri: <code>gecti</code>, <code>kaldi</code>, <code>muaf</code>, <code>alindi</code>. Geçti/kaldı için harf notu zorunludur.</p>
+    <pre class="small"><code>student_no;course_code;term;status;grade;note
+222101001;3301354;2024-2025 Bahar;gecti;BB;OBİS transkripti
+222101001;3301352;2024-2025 Bahar;kaldi;FF;</code></pre>
+    <form method="post" action="/koordinator/ders-kaydi/ice-aktar" enctype="multipart/form-data">
+      @H.Raw(H.CsrfField(Ctx))
+      <label for="csv2">CSV dosyası (en fazla 2 MB)</label>
+      <input type="file" id="csv2" name="csv" accept=".csv,text/csv" required>
+      <button class="btn mt" type="submit">Ders kayıtlarını içe aktar</button>
+    </form>
+  </div>
+</div>
 </div>
 @{ Ctx.Remove("_old"); }

@@ -40,6 +40,12 @@ ok("YDP öğrencisine mezuniyet kararı verilemez", "yalnızca ÇAP" in r.text)
 csv = "student_no;full_name;email;program_type;admission_term;main_faculty;main_department\n242101200;Csv Bir;csv.bir@ogr.selcuk.edu.tr;YDP;2026-2027 Güz;Teknoloji;Mekatronik\nabc;Hatalı;x;CAP;2026-2027 Güz;;\n"
 r = post("/koordinator/ogrenci/ice-aktar", {}, "/koordinator/ogrenci/yeni", files={"csv": ("o.csv", csv.encode(), "text/csv")})
 ok("CSV: 1 eklendi 1 hata", "1 öğrenci eklendi" in r.text and "Satır 3" in r.text)
+# geriye dönük ders/not CSV
+csv = "student_no;course_code;term;status;grade;note\n232101002;3301156;2026-2027 Güz;gecti;BB;OBİS\n232101002;YOK999;2026-2027 Güz;gecti;BB;\n232101002;3301351;2026-2027 Güz;gecti;FF;\n"
+r = post("/koordinator/ders-kaydi/ice-aktar", {}, "/koordinator/ogrenci/yeni", files={"csv": ("d.csv", csv.encode(), "text/csv")})
+ok("Ders CSV: 1 eklendi, 2 hatalı satır", "1 geriye dönük ders kaydı eklendi" in r.text and "Satır 3" in r.text and "Satır 4" in r.text, )
+r = post("/koordinator/ders-kaydi/ice-aktar", {}, "/koordinator/ogrenci/yeni", files={"csv": ("d.csv", csv.encode(), "text/csv")})
+ok("Ders CSV ikinci yüklemede çift kayıt oluşmaz", "0 geriye dönük ders kaydı eklendi, 1 satır zaten kayıtlı" in r.text)
 # kullanıcı + ayar
 r = post("/koordinator/kullanicilar", {"username": "baskan2", "full_name": "İkinci Başkan", "email": "", "role": "bolum_baskani"}, "/koordinator/kullanicilar")
 ok("Personel hesabı oluşturuldu", "Geçici şifre" in r.text)

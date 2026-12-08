@@ -234,6 +234,19 @@ public sealed class CoordinatorController : AppController
         C.AddFlash("success", $"{res.Created.Count} öğrenci eklendi, {res.Updated} öğrenci güncellendi" + (res.Errors.Count > 0 ? $", {res.Errors.Count} satır hatalı." : "."));
     }, null, "/koordinator/ogrenci/yeni");
 
+    [HttpPost("/koordinator/ders-kaydi/ice-aktar"), Roles("koordinator")]
+    public IActionResult EnrollmentImport() => Act(() =>
+    {
+        var f = FileIn("csv");
+        if (f == null || f.Length > 2 * 1024 * 1024)
+        {
+            throw new UserError("En fazla 2 MB boyutunda bir CSV dosyası seçin.");
+        }
+        var (added, skipped, errors) = EnrollmentService.ImportCsv(C, ReadText(f));
+        C.SetJson("_import_errors", errors);
+        C.AddFlash("success", $"{added} geriye dönük ders kaydı eklendi" + (skipped > 0 ? $", {skipped} satır zaten kayıtlı olduğu için atlandı" : "") + (errors.Count > 0 ? $", {errors.Count} satır hatalı." : "."));
+    }, null, "/koordinator/ogrenci/yeni");
+
     /// <summary>UTF-8 değilse Windows-1254 (Türkçe Excel) olarak okur</summary>
     public static string ReadText(IFormFile f)
     {

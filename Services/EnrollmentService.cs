@@ -88,6 +88,71 @@ public static class EnrollmentService
         return id;
     }
 
+    /// <summary>
+    /// Geriye dönük (eski dönem) ders ve not kayıtlarının toplu CSV ile girişi. Her satır tek başına işlenir;
+    /// hatalı satır diğerlerini etkilemez. Kayıtlar "geriye dönük" işaretli ve onaylı olarak girilir, işlem kaydına yazılır.
+    /// Aynı öğrenci/ders/dönem/durum/not için onaylı kayıt varsa satır atlanır (dosya iki kez yüklenirse çift kayıt oluşmaz).
+    /// Sütunlar: student_no;course_code;term;status;grade;note
+    /// </summary>
+    public static (int Added, int Skipped, List<string> Errors) ImportCsv(IAppCtx c, string csv)
+    {
+        var (header, rows) = StudentService.ParseCsv(csv);
+        foreach (var col in new[] { "student_no", "course_code", "term", "status" })
+        {
+            if (!header.Contains(col))
+            {
+                throw new UserError("CSV başlığında \"" + col + "\" sütunu bulunmalıdır (student_no;course_code;term;status;grade;note).");
+            }
+        }
+        var statusMap = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["gecti"] = "gecti", ["geçti"] = "gecti", ["kaldi"] = "kaldi", ["kaldı"] = "kaldi", ["muaf"] = "muaf",
+            ["alindi"] = "alindi", ["alındı"] = "alindi", ["devam"] = "alindi",
+        };
+        int added = 0, skipped = 0;
+        var errors = new List<string>();
+        foreach (var (lineNo, r) in rows)
+        {
+            if (r == null)
+            {
+                errors.Add($"Satır {lineNo}: sütun sayısı hatalı");
+                continue;
+            }
+            try
+            {
+                var no = r.GetValueOrDefault("student_no", "").Trim();
+                var sid = c.Db.Scalar("SELECT id FROM students WHERE student_no = @no", new { no }) ?? throw new UserError("öğrenci numarası bulunamadı: " + no);
+                var code = r.GetValueOrDefault("course_code", "").Trim();
+                var cid = c.Db.Scalar("SELECT id FROM courses WHERE code = @code", new { code }) ?? throw new UserError("ders kodu katalogda yok: " + code);
+                var term = Terms.Resolve(c, r.GetValueOrDefault("term", ""), false) ?? throw new UserError("dönem bulunamadı: " + r.GetValueOrDefault("term", ""));
+                if (!statusMap.TryGetValue(r.GetValueOrDefault("status", "").Trim(), out var status))
+                {
+                    throw new UserError("durum geçersiz (gecti, kaldi, muaf, alindi): " + r.GetValueOrDefault("status", ""));
+                }
+                var grade = r.GetValueOrDefault("grade", "").Trim().ToUpperInvariant();
+                var studentId = Convert.ToInt64(sid);
+                var courseId = Convert.ToInt64(cid);
+                var dup = c.Db.Scalar(@"SELECT id FROM enrollments WHERE student_id = @sid AND course_id = @cid AND term_id = @tid AND status = @status
+                                        AND COALESCE(letter_grade, '') = @grade AND approval_state = 'onaylandi'",
+                    new { sid = studentId, cid = courseId, tid = term.L("id"), status, grade });
+                if (dup != null)
+                {
+                    skipped++;
+                    continue;
+                }
+                var note = r.GetValueOrDefault("note", "").Trim();
+                c.Db.Tx(() => CoordinatorAdd(c, studentId, courseId, term.L("id"), status, grade == "" ? null : grade, true,
+                    "CSV ile geriye dönük giriş" + (note == "" ? "" : ": " + (note.Length > 200 ? note[..200] : note))));
+                added++;
+            }
+            catch (UserError e)
+            {
+                errors.Add($"Satır {lineNo}: {e.Message}");
+            }
+        }
+        return (added, skipped, errors);
+    }
+
     private static long Insert(IAppCtx c, long studentId, long courseId, long termId, string status, string? grade, string approval, bool legacy, string? note)
     {
         var u = c.User!;
