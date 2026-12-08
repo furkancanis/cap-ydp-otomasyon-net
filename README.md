@@ -34,19 +34,22 @@ Selçuk Üniversitesi Teknoloji Fakültesi Bilgisayar Mühendisliği Bölümü i
 
 ```
 Program.cs                 Başlangıç: veritabanı, güvenlik başlıkları, oturum, MVC
-Controllers/               Auth, Coordinator (öğrenci kartı, onaylar), Catalog, Admin, Student
+Controllers/               Auth, Coordinator (öğrenci kartı, onaylar), Catalog, Protocol, Forms, Admin, Student
 Services/                  İş kuralları — TÜM veri girişi buradan geçer (form, CSV, ileride OBİS)
-  Rules.cs                 Sürümlü yönerge kural motoru
+  Rules.cs                 Sürümlü yönerge kural motoru (her kural yönerge maddesiyle saklanır)
+  ProtocolService.cs       Sürümlü ÇAP ders protokolü, seçmeli yuvaları, dipnot muafiyetleri
+  FormService.cs           Yazdırılabilir resmi formlar (Kabul ve Ders Protokol, FORM01, muafiyet, karar tutanağı)
   Progress.cs              Ders ilerleme / ortalama hesabı
   FileGuard.cs             Dosya yükleme güvenlik denetimi
 Infrastructure/            Db (Npgsql+Dapper), Row, oturum/CSRF (AppCtx), şifreleme, görünüm yardımcıları (H)
 Web/                       Rol ve CSRF filtreleri, ortak denetleyici tabanı
 Views/                     Razor arayüzleri
 Data/schema.sql            PostgreSQL şeması + silme/değiştirme engelleyici tetikleyiciler
+Data/migrations/           Numaralı şema göçleri (bir kez, sırayla, kilitli uygulanır)
 Data/Seeder.cs             Sentetik örnek veri
 wwwroot/assets/            CSS, JS
-tests/                     smoke.py, security_and_flow.py (42 test), admin_flow.py (15 test)
-ci/build-test.yml          GitHub Actions iş akışı (.github/workflows/ altına taşınınca her push'ta derleme + testler)
+tests/                     smoke.py, security_and_flow.py (45), admin_flow.py (17), protocol_flow.py (18)
+ci/build-test.yml          GitHub Actions iş akışı (her push'ta derleme + PostgreSQL ile tüm testler)
 docs/                      Tasarım açıklaması, kurulum/canlıya alma, teslim e-postası taslağı
 ```
 
@@ -56,4 +59,6 @@ dotnet run --urls http://127.0.0.1:8080      # ayrı terminalde
 python3 tests/smoke.py
 python3 tests/security_and_flow.py
 python3 tests/admin_flow.py
+python3 tests/protocol_flow.py
 ```
+Son otomatik çalıştırma (8 Aralık 2026): derleme 0 hata/0 uyarı, **80/80 test geçti**. Ayrıntı: [`docs/TASARIM_ACIKLAMASI.md`](docs/TASARIM_ACIKLAMASI.md) bölüm 12.

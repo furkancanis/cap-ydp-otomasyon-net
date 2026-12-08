@@ -76,4 +76,44 @@ public static class L
     {
         return map.Where(kv => !keys.Contains(kv.Key)).ToDictionary(kv => kv.Key, kv => kv.Value);
     }
+
+    /// <summary>İşlem kaydında gösterilen alan adları (teknik sütun adları kullanıcıya gösterilmez)</summary>
+    public static readonly Dictionary<string, string> Field = new()
+    {
+        ["ders"] = "Ders", ["donem"] = "Dönem", ["durum"] = "Durum", ["not"] = "Not", ["onay"] = "Onay", ["geriye_donuk"] = "Geriye dönük",
+        ["kod"] = "Kod", ["surum"] = "Sürüm", ["kaynak_surum"] = "Kaynak sürüm", ["aktif_surum"] = "Yürürlükteki sürüm", ["yururluk"] = "Yürürlük",
+        ["yururlukte"] = "Yürürlükte", ["kalem"] = "Protokol kalemi", ["yuva"] = "Seçmeli yuvası", ["protokol"] = "Protokol", ["aciklama"] = "Açıklama",
+        ["program"] = "Program", ["baslik"] = "Başlık", ["parametreler"] = "Kural değerleri", ["dayanaklar"] = "Yönerge maddeleri", ["karar"] = "Karar",
+        ["ref"] = "Sayı / referans", ["tur"] = "Tür", ["adet"] = "Adet", ["sonuc"] = "Sonuç", ["toplu"] = "Toplu işlem", ["ek"] = "Ek", ["uzunluk"] = "Uzunluk",
+        ["son_tarih"] = "Son tarih", ["aktif_donem"] = "Aktif dönem", ["created"] = "Eklenen", ["updated"] = "Güncellenen", ["errors"] = "Hatalı satır",
+        ["body"] = "Mesaj", ["role"] = "Rol", ["username"] = "Kullanıcı adı", ["is_active"] = "Hesap aktif", ["status"] = "Durum", ["state"] = "Kayıt durumu",
+        ["student_no"] = "Öğrenci no", ["full_name"] = "Ad soyad", ["email"] = "E-posta", ["program_type"] = "Program", ["admission_term_id"] = "Kabul dönemi",
+        ["main_faculty"] = "Ana dal fakültesi", ["main_department"] = "Ana dal bölümü", ["main_program_years"] = "Ana dal süresi (yıl)",
+        ["code"] = "Ders kodu", ["name"] = "Ders adı", ["ects"] = "AKTS", ["credit"] = "Kredi", ["semester"] = "Yarıyıl", ["category"] = "Kategori",
+        ["program_scope"] = "Program kapsamı", ["is_legacy"] = "Geriye dönük", ["letter_grade"] = "Harf notu", ["grade_point"] = "Katsayı",
+        ["term_id"] = "Dönem", ["course_id"] = "Ders", ["approval_state"] = "Onay durumu", ["note"] = "Not", ["gano"] = "GANO", ["item_type"] = "Kalem türü",
+        ["slot_label"] = "Yuva açıklaması", ["footnote_no"] = "Dipnot", ["title"] = "Başlık", ["valid_from"] = "Yürürlük tarihi", ["reason"] = "Gerekçe",
+    };
+
+    /// <summary>İşlem kaydındaki kayıt türleri</summary>
+    public static readonly Dictionary<string, string> Entity = new()
+    {
+        ["course"] = "Ders", ["course_request"] = "Ders talebi", ["decision"] = "Karar", ["document"] = "Belge", ["document_request"] = "Belge talebi",
+        ["enrollment"] = "Dönem ders kaydı", ["gano"] = "GANO kaydı", ["grade_submission"] = "Not bildirimi", ["message"] = "Mesaj", ["note"] = "Kart notu",
+        ["protocol"] = "Ders protokolü", ["rule_set"] = "Kural sürümü", ["setting"] = "Ayar", ["student"] = "Öğrenci", ["student_course"] = "Ders listesi kaydı",
+        ["student_exemption"] = "Dipnot muafiyeti", ["term"] = "Dönem", ["user"] = "Kullanıcı",
+    };
+
+    /// <summary>Kayıtta saklanan kod değerini okunur metne çevirir (bilinmeyen değer olduğu gibi gösterilir)</summary>
+    public static string Value(string v)
+    {
+        foreach (var map in new[] { StudentStatus, EnrStatus, Approval, Category, Role, ProgramShort })
+        {
+            if (map.TryGetValue(v, out var t))
+            {
+                return t;
+            }
+        }
+        return v switch { "taslak" => "Taslak", "yururlukte" => "Yürürlükte", "arsiv" => "Arşiv", "ders" => "Belirli ders", "secmeli" => "Teknik seçmeli yuvası", _ => v };
+    }
 }

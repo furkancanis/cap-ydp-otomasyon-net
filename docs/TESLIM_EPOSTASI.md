@@ -1,51 +1,39 @@
-# Ara Sınav Teslim E-postası (taslak)
+# Final Teslim E-postası
 
 **Kime:** ilkerozkan@selcuk.edu.tr
-**Konu:** ÇAP Takip Otomasyonu Arasınav - Furkan Caniş
+**Konu:** ÇAP Takip Otomasyonu Final Teslimi - Furkan Caniş
 
 ---
 
 Sayın Hocam,
 
-ÇAP/YDP Öğrenci Takip Otomasyonu ara sınav teslimine ait bilgiler aşağıdadır.
+ÇAP/YDP Öğrenci Takip Otomasyonu final teslimine ait bilgiler aşağıdadır. İlettiğiniz maddelere göre yapılan düzenlemeler kısaca belirtilmiştir.
 
-**1. Canlı uygulama bağlantısı:** https://furkancanis-cap-ydp-otomasyon-net.onrender.com
-(Ücretsiz sunucu 15 dakika işlem olmazsa uyku moduna geçtiği için ilk açılış 30-50 saniye sürebilir.)
+**1. Canlı uygulama:** https://furkancanis-cap-ydp-otomasyon-net.onrender.com
+(Ücretsiz sunucu 15 dakika işlem olmazsa uyku moduna geçer; ilk açılış 30-50 saniye sürebilir.)
 
 **2. Test hesapları** (tüm veriler sentetiktir):
 | Rol | Kullanıcı adı | Şifre |
 |---|---|---|
 | Koordinatör | koordinator | Lacivert-Kd#4729 |
-| Bölüm Başkanı | baskan | Lacivert-Bb#5831 |
+| Bölüm Başkanı (salt okunur) | baskan | Lacivert-Bb#5831 |
 | Öğrenci (ÇAP) | 222101001 | Lacivert-Og#6943 |
 | Öğrenci (YDP) | 222101003 | Lacivert-Og#6943 |
 | Öğrenci (YDP, kural uyarılı) | 212101004 | Lacivert-Og#6943 |
 
 **3. Kaynak kod:** https://github.com/furkancanis/cap-ydp-otomasyon-net
+Tasarım açıklaması (mimari, veri modeli, testler, güvenlik önlemleri): `docs/TASARIM_ACIKLAMASI.md` · Kurulum: `README.md` ve `docs/KURULUM_VE_CANLIYA_ALMA.md`
 
-**4. Geliştirme durumu**
-
-Teknoloji: C# / ASP.NET Core 8 MVC, PostgreSQL (Neon), Docker ile Render üzerinde yayın.
-
-Tamamlanan ve çalışan modüller:
-- Üç rol (koordinatör, öğrenci, salt okunur bölüm başkanı); hesapları koordinatör açar, geçici şifre ilk girişte değiştirilir.
-- Öğrenci ekleme (form ve CSV içe aktarma, öğrenci no benzersiz anahtar, OBİS'e hazır tek giriş noktası), CSV dışa aktarma.
-- Ders kataloğu yönetimi (ekleme, güncelleme, pasife alma, CSV), ÇAP protokol şablonu, katalog dışı ders talebi.
-- Ders takibi: öğrencinin ders listesi, dönemlik kayıtlar (her deneme ayrı), alındığı/geçildiği dönem, not ve durum, tamamlanan/kalan ders ve AKTS; gerekçeli listeye ekleme/çıkarma.
-- Onay mantığı: onay bekleyen kayıtlar, onaylananın kilitlenmesi, gerekçeli düzeltme ve iptal (silme yok), toplu onay ekranı; mevcut öğrenciler için geriye dönük kayıt.
-- Dönem sonu not girişi (transkript yüklenmeden gönderilemez) ve koordinatör onayı.
-- Belge arşivi (sürümlü, silinemez), ek belge istekleri, dosya güvenlik kontrolleri.
-- Sistem içi mesajlaşma (silinemez, dosya eki) ve uygulama içi bildirimler.
-- Değiştirilemez işlem kaydı (eski/yeni değerli); veritabanı tetikleyicileriyle silme engeli.
-- Sürümlü yönerge kuralları (ÇAP ve YDP) ve kural motoru: GANO eşikleri, program ortalaması, üst üste ders almama, AKTS/ders sayısı, azami süre, eksik transkript; uyarılar öğrenciye ve koordinatöre bildirilir, kontroller sürümüyle saklanır.
-- Kararlar: mezuniyet, sertifika, kayıt silme, dondurma, ayrılma.
-- Güvenlik: parametreli sorgular, CSRF, CSP ve güvenlik başlıkları, kaba kuvvet kilidi, oturum güvenliği, dosya içerik doğrulama. Yapılan sızma testleri ve alınan önlemler depodaki docs/TASARIM_ACIKLAMASI.md dosyasında açıklanmıştır.
-
-Henüz tamamlanmayan / sonraki aşama:
-- E-posta ile bildirim (şu an yalnızca uygulama içi bildirim var).
-- OBİS entegrasyonu (tasarım hazır, bağlantı yapılmadı).
-- Raporlama/çıktı alma (ör. öğrenci durum raporu PDF).
-- Otomatik testlerin .NET sürümünde GitHub Actions üzerinde sürekli çalıştırılması (testler PHP prototipinde çalıştırıldı; .NET için iş akışı hazır).
+**4. Maddelere göre yapılanlar**
+1. **Çerçeve:** Sistemde başvuru/seçim yoktur; bölüm başkanı yalnızca izler; öğrenci yalnızca kendi verisini görür (sunucu tarafında zorunlu, testlerle doğrulandı).
+2. **Kurallar:** Sayısal kurallar koda gömülü değildir, koordinatör sürümlü olarak düzenler; her kural değeri dayandığı yönerge maddesiyle birlikte saklanır; geçmiş kontroller yeniden yazılmaz. Yönergedeki çelişkiler ayrıca bildirildi; md. 9/e için uygulanan yorum tasarım belgesinde açıklanmıştır.
+3. **Ders takibi ve protokol:** EEM→BM protokolü (135 AKTS) sürümlü olarak işlendi: belirli dersler, 8 teknik seçmeli yuvası ve 8 dipnot muafiyeti. Her deneme ayrı gösterilir; tamamlanan/kalan ders ve AKTS özeti; koordinatör gerekçeyle ders ekler/çıkarır, kataloğu ve protokol sürümlerini yönetir.
+4. **Onay ve kayıtlar:** Onay bekliyor → onaylandı ve kilit; gerekçeli ret, düzeltme ve iptal; silme yok. Değiştirilemez işlem kaydı (kim, ne zaman, ne, eski/yeni değer) bölüm başkanına açık. Geriye dönük giriş ve öğrenci/ders/not için toplu CSV içe aktarma.
+5. **Belgeler ve mesajlaşma:** Sürümlü belge arşivi, ek belge isteği, dönem sonu transkript zorunluluğu, dosya tür/boyut/zararlı içerik kontrolü, yetkiye bağlı erişim, kalıcı mesajlar, ekler ve bildirimler.
+6. **Kararlar ve formlar:** Mezuniyet, sertifika ve kayıt silme kararları; Kabul ve Ders Protokol Formu, Ders Kayıt Formu (FORM01), Özel Şartlı Muafiyet Formu ve karar tutanağı sistemden yazdırılabilir. Sistem uyarır, kararı koordinatör verir.
+7. **Güvenlik:** Sunucu tarafı yetkilendirme ve "erişim yok" yanıtı, CSRF koruması, hesap kilidi ve IP oran sınırı, güçlü şifre politikası (yaygın şifre listesi, kullanıcı adı/ad ve ardışık dizi engeli), dosya yükleme denetimleri, hata ayrıntısı gizleme. Sızma testleri tasarım belgesinde.
+8. **Arayüz:** Selçuk kurumsal kimliğine uygun lacivert-sarı tema; Türkçe hata ve boş durum mesajları, mobil uyumlu tablolar ve formlar.
+9. **Belgeler ve test:** Her güncellemede GitHub Actions üzerinde derleme ve PostgreSQL ile otomatik testler çalışır. Son sonuç: derleme 0 hata, **80/80 test geçti**.
 
 Saygılarımla,
 Furkan Caniş

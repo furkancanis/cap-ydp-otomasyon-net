@@ -116,7 +116,7 @@ public sealed class AuthController : AppController
     [HttpGet("/saglik")]
     public IActionResult Health()
     {
-        return Json(new { durum = "ok", veritabani = "pgsql", surum = "1.0.0", platform = ".NET " + Environment.Version });
+        return Json(new { durum = "ok", veritabani = "pgsql", surum = "2.0.0", platform = ".NET " + Environment.Version });
     }
 
     [Route("/hata/{code:int}"), SkipCsrf]

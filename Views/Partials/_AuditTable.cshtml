@@ -2,10 +2,13 @@
 @functions {
     static string Val(System.Text.Json.JsonElement v) => v.ValueKind switch
     {
-        System.Text.Json.JsonValueKind.String => v.GetString() ?? "",
-        System.Text.Json.JsonValueKind.Null => "NULL",
+        System.Text.Json.JsonValueKind.String => L.Value(v.GetString() ?? ""),
+        System.Text.Json.JsonValueKind.Null => "(boş)",
+        System.Text.Json.JsonValueKind.True => "evet",
+        System.Text.Json.JsonValueKind.False => "hayır",
         _ => v.GetRawText()
     };
+    static string Key(string k) => L.Field.TryGetValue(k, out var t) ? t : (k.Length > 0 ? char.ToUpper(k[0]) + k[1..].Replace('_', ' ') : k);
 }
 @if (Model.Logs.Count == 0)
 {
@@ -23,7 +26,7 @@ else
     <tr>
       <td class="nowrap">@H.Dt(l.Dt("created_at"))</td>
       <td class="nowrap">@l.S("username")<br><small>@L.Get(L.Role, l.S("user_role"))</small></td>
-      <td>@L.Get(Audit.ActionLabels, l.S("action"))<br><small>@l.S("entity_type")@(l.IsNull("entity_id") ? "" : " #" + l.L("entity_id"))</small></td>
+      <td>@L.Get(Audit.ActionLabels, l.S("action"))<br><small>@L.Get(L.Entity, l.S("entity_type"))@(l.IsNull("entity_id") ? "" : " #" + l.L("entity_id"))</small></td>
       @if (Model.ShowStudent)
       {
         <td>@if (!l.IsNull("student_id")) {<a href="/koordinator/ogrenci/@l.L("student_id")">@(l.IsNull("student_name") ? "#" + l.L("student_id") : l.S("student_name"))</a>}</td>
@@ -32,14 +35,14 @@ else
         {
           foreach (var kv in oldD)
           {
-            <text><span class="o">− @kv.Key: @Val(kv.Value)</span>&#10;</text>
+            <text><span class="o">− @Key(kv.Key): @Val(kv.Value)</span>&#10;</text>
           }
         }
         @if (newD != null)
         {
           foreach (var kv in newD)
           {
-            <text><span class="n">+ @kv.Key: @Val(kv.Value)</span>&#10;</text>
+            <text><span class="n">+ @Key(kv.Key): @Val(kv.Value)</span>&#10;</text>
           }
         }</div></td>
       <td>@l.S("reason")</td>
