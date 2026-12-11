@@ -1,19 +1,40 @@
-# Yerelde tek komutla (uygulama + PostgreSQL):  docker compose up --build   ->  http://localhost:8080
+# ÇAP / YDP Öğrenci Takip Otomasyonu — tek komutla uygulama + PostgreSQL
+#   docker compose up -d --build     ->  http://localhost:8080
+#   docker compose down              (durdurur, veriler korunur)
+#   docker compose down -v           (durdurur ve veritabanını siler; sonraki açılışta örnek veri yeniden kurulur)
+name: cap-ydp
+
 services:
   db:
     image: postgres:16
+    restart: unless-stopped
     environment:
       POSTGRES_USER: cap
-      POSTGRES_PASSWORD: cap_yerel_sifre
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cap_yerel_sifre}
       POSTGRES_DB: capdb
-    volumes: [pgdata:/var/lib/postgresql/data]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cap -d capdb"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
   app:
     build: .
-    ports: ["8080:8080"]
+    image: cap-ydp-otomasyon:latest
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-8080}:8080"
     environment:
-      DATABASE_URL: postgres://cap:cap_yerel_sifre@db:5432/capdb
-      ASPNETCORE_ENVIRONMENT: Development
+      DATABASE_URL: postgres://cap:${POSTGRES_PASSWORD:-cap_yerel_sifre}@db:5432/capdb
+      ASPNETCORE_ENVIRONMENT: Production
       TRUST_PROXY: "0"
-    depends_on: [db]
+      SEED_DEMO: "1"            # boş veritabanına sentetik örnek veri kur (0 = kurma)
+      SHOW_TEST_ACCOUNTS: "1"   # giriş ekranında test hesaplarını göster (0 = gizle)
+    depends_on:
+      db:
+        condition: service_healthy
+
 volumes:
   pgdata:

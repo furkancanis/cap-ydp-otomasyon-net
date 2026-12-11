@@ -1,7 +1,12 @@
-# Her push'ta: derle, geçici PostgreSQL ile çalıştır, tüm iş akışı ve güvenlik testlerini koş.
+# Her push'ta TEMİZ bir Ubuntu makinesinde:
+#   1) Docker imajı derlenir (docker compose build)
+#   2) Uygulama + PostgreSQL docker compose ile ayağa kalkar (sağlık kontrolü beklenir)
+#   3) Tüm testler konteynerde çalışan uygulamaya karşı koşulur
+#   4) Veritabanı silinip (down -v) sıfırdan kurulum yeniden denenir
+#   5) İmaj GitHub Container Registry'ye (ghcr.io) yayınlanır ve oturum açmadan çekilebildiği denenir
 # Sonuç dosyası "ci-results" dalına sonuc-<commit>.txt olarak yazılır (gonder.bat oradan okur).
 # Not: GitHub yalnızca .github/workflows/ altındaki dosyayı çalıştırır; gonder.bat bu dosyayı oraya kopyalar.
-name: build-and-test
+name: docker-build-and-test
 on:
   push:
     branches: [main]
@@ -9,50 +14,60 @@ on:
 
 permissions:
   contents: write
+  packages: write
+
+env:
+  IMAGE: ghcr.io/furkancanis/cap-ydp-otomasyon-net
+  BASE: http://127.0.0.1:8080
 
 jobs:
-  test:
+  docker:
     runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:16
-        env:
-          POSTGRES_USER: cap
-          POSTGRES_PASSWORD: cap
-          POSTGRES_DB: capdb
-        ports: ["5432:5432"]
-        options: >-
-          --health-cmd "pg_isready -U cap" --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: "8.0.x"
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      - name: Derle
+      - name: Ortam bilgisi
+        run: |
+          {
+            echo "===== TEMİZ ORTAM ====="
+            echo "Makine: $(lsb_release -ds) (GitHub Actions, her çalıştırmada sıfırdan)"
+            docker --version
+            docker compose version
+            echo "Yerel imajlar (başlangıç): $(docker images -q | wc -l)"
+          } >> results.txt
+
+      - name: Docker imajını derle
         id: build
         run: |
-          echo "===== DERLEME =====" >> results.txt
+          echo "===== DOCKER DERLEME =====" >> results.txt
           st=0
-          dotnet build CapYdp.csproj -c Release -nologo > build.log 2>&1 || st=$?
-          grep -E ": error |Build succeeded|Error\(s\)|Warning\(s\)" build.log | sort -u >> results.txt || true
-          cat build.log | tail -n 5
+          docker compose build --progress=plain > build.log 2>&1 || st=$?
+          grep -E ": error |Build succeeded|Error\(s\)|Warning\(s\)" build.log | sed 's/^#[0-9]* [0-9.]* *//' | sort -u >> results.txt || true
+          tail -n 30 build.log
+          if [ $st -eq 0 ]; then
+            echo "DOCKER_DERLEME_BASARILI" >> results.txt
+            docker image ls cap-ydp-otomasyon:latest --format "İmaj: {{.Repository}}:{{.Tag}}  boyut: {{.Size}}" >> results.txt
+          else
+            echo "DOCKER_DERLEME_BASARISIZ" >> results.txt; tail -n 60 build.log >> results.txt
+          fi
           exit $st
 
-      - name: Uygulamayı başlat
+      - name: docker compose up (uygulama + PostgreSQL)
         id: run
-        env:
-          DATABASE_URL: postgres://cap:cap@localhost:5432/capdb
-          ASPNETCORE_URLS: http://127.0.0.1:8080
-          ASPNETCORE_ENVIRONMENT: Production
         run: |
-          echo "===== BAŞLATMA =====" >> results.txt
-          nohup dotnet bin/Release/net8.0/CapYdp.dll > app.log 2>&1 &
-          for i in $(seq 1 60); do curl -sf http://127.0.0.1:8080/saglik && break; sleep 2; done
-          curl -sf http://127.0.0.1:8080/saglik | tee -a results.txt
+          echo "===== DOCKER COMPOSE İLE ÇALIŞTIRMA =====" >> results.txt
+          docker compose up -d
+          for i in $(seq 1 60); do
+            s=$(docker inspect -f '{{.State.Health.Status}}' cap-ydp-app-1 2>/dev/null || echo yok)
+            [ "$s" = "healthy" ] && break; sleep 3
+          done
+          echo "Konteyner sağlık durumu: $s (yaklaşık $((i*3)) sn)" >> results.txt
+          docker compose ps --format "table {{.Service}}\t{{.Image}}\t{{.Status}}" >> results.txt
+          curl -sf $BASE/saglik | tee -a results.txt; echo >> results.txt
+          [ "$s" = "healthy" ]
 
       - name: Test araçlarını kur
         run: pip install -q requests
@@ -62,36 +77,72 @@ jobs:
         run: |
           set -o pipefail
           echo "===== DUMAN TESTİ =====" >> results.txt
-          python3 tests/smoke.py http://127.0.0.1:8080 2>&1 | tee -a results.txt
+          python3 tests/smoke.py $BASE 2>&1 | tee -a results.txt
 
       - name: İş akışı ve sızma testleri
         if: always() && steps.run.outcome == 'success'
         run: |
           set -o pipefail
           echo "===== İŞ AKIŞI VE SIZMA TESTLERİ =====" >> results.txt
-          python3 tests/security_and_flow.py http://127.0.0.1:8080 2>&1 | tee -a results.txt
+          python3 tests/security_and_flow.py $BASE 2>&1 | tee -a results.txt
 
       - name: Yönetim testleri
         if: always() && steps.run.outcome == 'success'
         run: |
           set -o pipefail
           echo "===== YÖNETİM TESTLERİ =====" >> results.txt
-          python3 tests/admin_flow.py http://127.0.0.1:8080 2>&1 | tee -a results.txt
+          python3 tests/admin_flow.py $BASE 2>&1 | tee -a results.txt
 
       - name: Protokol, kural ve form testleri
         if: always() && steps.run.outcome == 'success'
         run: |
           set -o pipefail
           echo "===== PROTOKOL / FORM TESTLERİ =====" >> results.txt
-          python3 tests/protocol_flow.py http://127.0.0.1:8080 2>&1 | tee -a results.txt
+          python3 tests/protocol_flow.py $BASE 2>&1 | tee -a results.txt
+
+      - name: Sıfırdan yeniden kurulum (veritabanı silinerek)
+        id: reset
+        if: always() && steps.run.outcome == 'success'
+        run: |
+          echo "===== SIFIRDAN YENİDEN KURULUM =====" >> results.txt
+          docker compose down -v >> results.txt 2>&1
+          docker compose up -d
+          for i in $(seq 1 60); do
+            s=$(docker inspect -f '{{.State.Health.Status}}' cap-ydp-app-1 2>/dev/null || echo yok)
+            [ "$s" = "healthy" ] && break; sleep 3
+          done
+          echo "Yeniden kurulum sonrası sağlık: $s" >> results.txt
+          set -o pipefail
+          python3 tests/smoke.py $BASE 2>&1 | tee -a results.txt
+
+      - name: İmajı ghcr.io'ya yayınla ve oturumsuz çekmeyi dene
+        if: always() && steps.build.outcome == 'success'
+        continue-on-error: true
+        run: |
+          echo "===== İMAJ YAYINI =====" >> results.txt
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker tag cap-ydp-otomasyon:latest $IMAGE:latest
+          docker tag cap-ydp-otomasyon:latest $IMAGE:${GITHUB_SHA::7}
+          if docker push -q $IMAGE:latest && docker push -q $IMAGE:${GITHUB_SHA::7}; then
+            echo "YAYIN_BASARILI $IMAGE:latest ve :${GITHUB_SHA::7}" >> results.txt
+          else
+            echo "YAYIN_BASARISIZ" >> results.txt
+          fi
+          docker logout ghcr.io
+          docker rmi -f $IMAGE:latest >/dev/null 2>&1 || true
+          if docker pull -q $IMAGE:latest >/dev/null 2>&1; then
+            echo "OTURUMSUZ_CEKME_BASARILI (imaj herkese açık)" >> results.txt
+          else
+            echo "OTURUMSUZ_CEKME_BASARISIZ (paket gizli: GitHub > Packages > Package settings > Change visibility > Public)" >> results.txt
+          fi
 
       - name: Sonuçları yayınla
         if: always()
         env:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          echo "===== UYGULAMA GÜNLÜĞÜ (son 120 satır) =====" >> results.txt
-          tail -n 120 app.log >> results.txt 2>/dev/null || true
+          echo "===== UYGULAMA GÜNLÜĞÜ (son 80 satır) =====" >> results.txt
+          docker compose logs --no-color --tail 80 app >> results.txt 2>&1 || true
           echo "===== ÖZET =====" >> results.txt
           echo "commit: $GITHUB_SHA" >> results.txt
           echo "PASS: $(grep -c '^PASS' results.txt)  FAIL: $(grep -c '^FAIL' results.txt)" >> results.txt

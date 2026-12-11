@@ -2,6 +2,15 @@ bin/
 obj/
 .git/
 .github/
+.vs/
+.vscode/
 tests/
+docs/
+ci/
 *.md
+*.bat
+*.txt
 appsettings.Local.json
+appsettings.Development.json
+docker-compose*.yml
+Dockerfile

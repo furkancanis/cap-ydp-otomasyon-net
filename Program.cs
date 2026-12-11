@@ -61,7 +61,20 @@ if (Environment.GetEnvironmentVariable("TRUST_PROXY") == "1")
 // İlk açılışta tablolar kurulur; SEED_DEMO=0 değilse sentetik örnek veri yüklenir
 try
 {
-    Seeder.InstallIfEmpty(app.Environment.ContentRootPath, Environment.GetEnvironmentVariable("SEED_DEMO") == "0");
+    // Docker'da veritabanı konteyneri uygulamadan geç hazır olabilir: geçici bağlantı hatalarında 60 sn'ye kadar yeniden dene
+    for (var attempt = 1; ; attempt++)
+    {
+        try
+        {
+            Seeder.InstallIfEmpty(app.Environment.ContentRootPath, Environment.GetEnvironmentVariable("SEED_DEMO") == "0");
+            break;
+        }
+        catch (Npgsql.NpgsqlException ex) when (ex.IsTransient && attempt < 30)
+        {
+            Console.Error.WriteLine($"Veritabanı henüz hazır değil, yeniden deneniyor ({attempt}/30): {ex.Message}");
+            Thread.Sleep(2000);
+        }
+    }
 }
 catch (Exception ex)
 {
