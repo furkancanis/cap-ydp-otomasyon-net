@@ -1,0 +1,139 @@
+===== TEMİZ ORTAM =====
+Makine: Ubuntu 26.04.1 LTS (GitHub Actions, her çalıştırmada sıfırdan)
+Docker version 29.4.2, build 055a478
+Docker Compose version v5.1.3
+Yerel imajlar (başlangıç): 6
+===== DOCKER DERLEME =====
+DOCKER_DERLEME_BASARILI
+İmaj: cap-ydp-otomasyon:latest  boyut: 328MB
+===== DOCKER COMPOSE İLE ÇALIŞTIRMA =====
+Konteyner sağlık durumu: healthy (yaklaşık 9 sn)
+SERVICE   IMAGE                      STATUS
+app       cap-ydp-otomasyon:latest   Up 6 seconds (healthy)
+db        postgres:16                Up 11 seconds (healthy)
+{"durum":"ok","veritabani":"pgsql","surum":"2.0.0","platform":".NET 8.0.34"}
+===== DUMAN TESTİ =====
+smoke fails: 0
+===== İŞ AKIŞI VE SIZMA TESTLERİ =====
+PASS Kabul dönemi boşken öğrenci eklenemez
+PASS Öğrenci eklendi, geçici şifre üretildi
+PASS Geçici şifreyle girişte şifre değiştirme zorunlu
+PASS Zayıf şifre reddedilir
+PASS Yaygın şifre reddedilir
+PASS Kullanıcı adını içeren şifre reddedilir
+PASS Ardışık dizi içeren şifre reddedilir
+PASS Şifre değiştirildi
+PASS Öğrenci PDF yükleyebilir
+PASS Öğrenci dönem dersi girer (onay bekliyor)
+PASS Serbest metinle ders uydurulamaz
+PASS Koordinatör dönem dersini onaylar
+PASS Onaylanan kayıt kilitlidir (öğrenci geri çekemez)
+PASS Transkript yüklenmeden not onaya gönderilemez
+PASS Transkript sonrası not onaya gönderildi
+PASS Not onayı sonrası ders 'Geçti' oldu
+PASS Gerekçesiz düzeltme reddedilir
+PASS Düzeltme eski/yeni değerle işlem kaydında
+PASS XSS: mesaj içeriği kaçışlanır
+PASS Koordinatöre yeni mesaj bildirimi
+PASS GANO 2,60 -> ÇAP eşik uyarısı üretildi
+PASS CSRF belirteci olmadan POST reddedilir (419)
+PASS SQL enjeksiyonu ile giriş yapılamaz
+PASS Arama parametresinde SQL enjeksiyonu etkisiz
+PASS IDOR: başka öğrencinin belgesi 404
+PASS Öğrenci koordinatör sayfasına erişemez (403)
+PASS Öğrenci koordinatör işlemi (POST) yapamaz
+PASS Bölüm başkanı hiçbir şeyi değiştiremez (403)
+PASS Bölüm başkanı işlem kaydını görür
+PASS Girişsiz erişim girişe yönlenir
+PASS PHP kodu .pdf uzantısıyla yüklenemez
+PASS Çift uzantı (x.php.pdf) reddedilir
+PASS İzin verilmeyen tür (.exe) reddedilir
+PASS JavaScript içeren PDF reddedilir
+PASS Bozuk (yarım) PDF reddedilir
+PASS Bozuk PNG reddedilir
+PASS 6 MB dosya boyut sınırına takılır
+PASS CSP başlığı var
+PASS X-Frame-Options DENY
+PASS nosniff
+PASS Oturum çerezi HttpOnly + SameSite
+PASS Girişte oturum kimliği yenilenir (session fixation)
+PASS 5 hatalı denemeden sonra hesap kilitlenir
+PASS Açık yönlendirme engellenir
+PASS Belge silme uç noktası yok
+
+45/45 test geçti
+===== YÖNETİM TESTLERİ =====
+PASS Yeni kural sürümü oluşturuldu
+PASS Eski sürüm arşivde duruyor
+PASS Geçersiz kural değeri reddedilir
+PASS Kataloğa ders eklendi
+PASS Aynı kod ikinci kez eklenemez
+PASS Ders talebi kabul edilip kataloğa eklendi
+PASS Dönem eklendi
+PASS Kayıt silme kararı verildi, durum değişti
+PASS YDP öğrencisine mezuniyet kararı verilemez
+PASS CSV: 1 eklendi 1 hata
+PASS Ders CSV: 1 eklendi, 2 hatalı satır
+PASS Ders CSV ikinci yüklemede çift kayıt oluşmaz
+PASS Personel hesabı oluşturuldu
+PASS Ayarlar kaydedildi
+PASS Tehlikeli uzantı ayarı reddedilir
+PASS Boş toplu onay uyarı verir
+PASS Toplu kural kontrolü
+17/17
+===== PROTOKOL / FORM TESTLERİ =====
+PASS Protokol listesi açılıyor
+PASS Protokol detayı: 135 AKTS ve 8 dipnot
+PASS Yürürlükteki sürümde düzenleme formu yok
+PASS Yürürlükteki sürüme kalem eklenemez
+PASS Yeni taslak sürüm oluşturuldu
+PASS Taslağa seçmeli yuvası eklendi
+PASS Katalogda olmayan ders eklenemez
+PASS Eski sürüm değişmedi
+PASS Bölüm başkanı protokolü görebilir
+PASS Bölüm başkanı protokolü yürürlüğe alamaz
+PASS Öğrenci kartında protokol durumu
+PASS Form çıktısı: ÇİFT ANADAL KABUL
+PASS Form çıktısı: FORM01
+PASS Form çıktısı: ÖZEL ŞARTLI
+PASS Öğrenci kendi protokol formunu alır
+PASS Öğrenci koordinatör form adresine erişemez
+PASS Öğrencinin ders sayfasında protokol tablosu
+PASS Kural formunda dayanak alanı
+18/18
+===== SIFIRDAN YENİDEN KURULUM =====
+ Container cap-ydp-app-1 Stopping 
+ Container cap-ydp-app-1 Stopped 
+ Container cap-ydp-app-1 Removing 
+ Container cap-ydp-app-1 Removed 
+ Container cap-ydp-db-1 Stopping 
+ Container cap-ydp-db-1 Stopped 
+ Container cap-ydp-db-1 Removing 
+ Container cap-ydp-db-1 Removed 
+ Network cap-ydp_default Removing 
+ Volume cap-ydp_pgdata Removing 
+ Network cap-ydp_default Removed 
+ Volume cap-ydp_pgdata Removed 
+Yeniden kurulum sonrası sağlık: healthy
+smoke fails: 0
+===== İMAJ YAYINI =====
+YAYIN_BASARISIZ
+OTURUMSUZ_CEKME_BASARISIZ (paket gizli: GitHub > Packages > Package settings > Change visibility > Public)
+===== UYGULAMA GÜNLÜĞÜ (son 80 satır) =====
+app-1  | warn: Microsoft.AspNetCore.DataProtection.Repositories.FileSystemXmlRepository[60]
+app-1  |       Storing keys in a directory '/home/app/.aspnet/DataProtection-Keys' that may not be persisted outside of the container. Protected data will be unavailable when container is destroyed. For more information go to https://aka.ms/aspnet/dataprotectionwarning
+app-1  | warn: Microsoft.AspNetCore.DataProtection.KeyManagement.XmlKeyManager[35]
+app-1  |       No XML encryptor configured. Key {29412cbb-e0f6-4cf1-8cd3-39c78da5ca34} may be persisted to storage in unencrypted form.
+app-1  | warn: Microsoft.AspNetCore.Hosting.Diagnostics[15]
+app-1  |       Overriding HTTP_PORTS '8080' and HTTPS_PORTS ''. Binding to values defined by URLS instead 'http://0.0.0.0:8080'.
+app-1  | info: Microsoft.Hosting.Lifetime[14]
+app-1  |       Now listening on: http://0.0.0.0:8080
+app-1  | info: Microsoft.Hosting.Lifetime[0]
+app-1  |       Application started. Press Ctrl+C to shut down.
+app-1  | info: Microsoft.Hosting.Lifetime[0]
+app-1  |       Hosting environment: Production
+app-1  | info: Microsoft.Hosting.Lifetime[0]
+app-1  |       Content root path: /app
+===== ÖZET =====
+commit: 319aba1f101bb9ae5d5a7b2e3f1a0977c5d61ca1
+PASS: 80  FAIL: 0
