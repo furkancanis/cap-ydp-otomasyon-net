@@ -14,7 +14,8 @@ Kapsam dışı (e-postadaki çerçeveye uygun olarak): başvuru değerlendirmesi
 | Sunucu | C# · ASP.NET Core 8 MVC | Tipli, hızlı, Visual Studio ile kolay geliştirme |
 | Veri erişimi | Npgsql + Dapper (parametreli SQL) | Şema üzerinde tam denetim (tetikleyiciler), SQL enjeksiyonuna karşı güvenli |
 | Veritabanı | PostgreSQL 16 (Neon) | Canlı ortam, ücretsiz |
-| Barındırma | Docker → Render/Railway | Ücretsiz, HTTPS hazır |
+| Paketleme | Docker (iki aşamalı imaj) + docker compose (uygulama + PostgreSQL) | Tek komutla, her ortamda aynı kurulum; imaj ghcr.io'da herkese açık |
+| Barındırma | Aynı Docker imajı → Render | Ücretsiz, HTTPS hazır |
 | Arayüz | Razor görünümler + sade CSS/JS | Selçuk Ün. kurumsal sayfa düzenine yakın; satır içi betik yok (CSP uyumlu) |
 
 ```
@@ -129,16 +130,22 @@ Yalnızca onaylı kayıtlar hesaba girer. Sonuçlar **uyarıdır**; koordinatör
 | Kişisel veri | Yalnızca sentetik veri; arama motoru indekslemesi kapalı (`noindex`) |
 
 ## 12. Yapılan testler (yalnızca kendi uygulamam, kendi test ortamımda)
-Testler `tests/` klasöründe, uygulamaya HTTP üzerinden istek atan Python betikleridir. **Her `git push` sonrasında GitHub Actions** (`.github/workflows/build-test.yml`) uygulamayı derler, gerçek bir PostgreSQL 16 sunucusuyla başlatır ve tüm testleri çalıştırır; sonuçlar depodaki `ci-results` dalına yazılır.
+Testler `tests/` klasöründe, uygulamaya HTTP üzerinden istek atan Python betikleridir. **Her `git push` sonrasında GitHub Actions** (`ci/build-test.yml`) **sıfırdan açılan temiz bir Ubuntu makinesinde** (önceden .NET, veritabanı ya da proje imajı yok) şunları yapar; sonuçlar depodaki `ci-results` dalına yazılır:
 
-| Betik | İçerik | Son sonuç (8 Aralık 2026) |
+1. `docker compose build` ile Docker imajını derler (11 Aralık 2026: başarılı, imaj boyutu 328 MB),
+2. `docker compose up -d` ile uygulama + PostgreSQL 16 konteynerlerini başlatır; uygulama konteyneri yaklaşık 9 saniyede **healthy** olur,
+3. aşağıdaki tüm testleri konteynerde çalışan uygulamaya karşı koşar,
+4. `docker compose down -v` ile veritabanını silip sıfırdan kurulumu tekrarlar (yeniden healthy, duman testi 0 hata),
+5. imajı `ghcr.io/furkancanis/cap-ydp-otomasyon-net` adresine yayınlar ve oturum açmadan indirilebildiğini doğrular.
+
+| Betik | İçerik | Son sonuç (11 Aralık 2026, Docker) |
 |---|---|---|
 | `smoke.py` | 3 rolün eriştiği tüm sayfalar, öğrenci kartının tüm sekmeleri ve form çıktıları (~190 sayfa/rol kontrolü); hata/uyarı metni taraması; yetkisiz rollerin 403 alması | 0 hata |
 | `security_and_flow.py` | Uçtan uca iş akışı + sızma testleri | 45/45 |
 | `admin_flow.py` | Kural sürümü, katalog, ders talebi, dönem, karar, öğrenci ve **ders/not CSV** içe aktarma, kullanıcı, ayarlar | 17/17 |
 | `protocol_flow.py` | Protokol sürümü/taslak/yuva, yürürlükteki sürümün değiştirilememesi, başkanın salt okunurluğu, form çıktıları, öğrencinin başkasının formuna erişememesi, kural dayanak alanları | 18/18 |
 
-Derleme: 0 hata, 0 uyarı. **Toplam: 80 test geçti, 0 başarısız.**
+Derleme: 0 hata, 0 uyarı. **Toplam: 80 test geçti, 0 başarısız.** Docker ile kurulum ve çalıştırma adımları README'dedir.
 
 **İş akışı:** öğrenci ekleme + geçici şifre → zorunlu şifre değişimi (zayıf/yaygın/kullanıcı adlı/ardışık şifre reddi) → belge yükleme → katalogdan ders → koordinatör onayı → kilit kontrolü → transkriptsiz not girişinin engellenmesi → not onayı → gerekçeli düzeltme ve işlem kaydı → mesaj + bildirim → GANO ile kural uyarısı.
 
