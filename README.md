@@ -7,16 +7,94 @@ Selçuk Üniversitesi Teknoloji Fakültesi Bilgisayar Mühendisliği Bölümü i
 - **Arayüz:** Selçuk Üniversitesi kurumsal sayfa düzenine yakın (lacivert #1c458b, sol menü, ekmek kırıntısı)
 - **Veri:** Yalnızca **sentetik** test verisi — veritabanı boşsa ilk açılışta tablolar ve örnek veri otomatik kurulur
 
-## Çalıştırma
+## Docker ile çalıştırma (önerilen)
+
+Uygulama ve PostgreSQL veritabanı tek komutla, başka hiçbir kurulum gerektirmeden ayağa kalkar. Boş veritabanına tablolar ve sentetik örnek veri ilk açılışta otomatik kurulur.
+
+**Gerekenler:** [Docker Desktop](https://www.docker.com/products/docker-desktop/) (Windows/macOS) veya Docker Engine + Compose eklentisi (Linux). Kontrol: `docker --version` ve `docker compose version`.
+
+### A) Kaynak koddan imaj oluşturup çalıştırma
+
+```bash
+git clone https://github.com/furkancanis/cap-ydp-otomasyon-net.git
+cd cap-ydp-otomasyon-net
+docker compose up -d --build
+```
+
+- İlk derleme 3-5 dakika sürer (.NET SDK ve PostgreSQL imajları indirilir).
+- Durum: `docker compose ps` → `app` satırında **(healthy)** yazınca hazırdır (yaklaşık 20-40 sn).
+- Tarayıcı: **http://localhost:8080** (sağlık kontrolü: http://localhost:8080/saglik → `{"durum":"ok",...}`)
+- Giriş ekranında test hesapları listelenir; aşağıdaki tabloya da bakabilirsiniz.
+
+### B) Hazır imajı indirerek çalıştırma (derleme gerekmez)
+
+Her güncellemede imaj otomatik olarak derlenip GitHub Container Registry'ye yüklenir: `ghcr.io/furkancanis/cap-ydp-otomasyon-net:latest`
+
+```bash
+docker network create capnet
+docker run -d --name capdb --network capnet -e POSTGRES_USER=cap -e POSTGRES_PASSWORD=cap_yerel_sifre -e POSTGRES_DB=capdb -v capdata:/var/lib/postgresql/data postgres:16
+docker run -d --name capapp --network capnet -p 8080:8080 -e DATABASE_URL=postgres://cap:cap_yerel_sifre@capdb:5432/capdb -e TRUST_PROXY=0 -e SHOW_TEST_ACCOUNTS=1 ghcr.io/furkancanis/cap-ydp-otomasyon-net:latest
+```
+
+Uygulama veritabanı hazır olana kadar 60 saniyeye kadar bekler; ardından http://localhost:8080 adresinden açılır.
+
+### Sık kullanılan komutlar
+
+| İşlem | Komut |
+|---|---|
+| Günlükleri izleme | `docker compose logs -f app` |
+| Durdurma (veriler korunur) | `docker compose down` |
+| Yeniden başlatma | `docker compose up -d` |
+| **Sıfırlama** (veritabanını silip örnek veriyi yeniden kurma) | `docker compose down -v` ardından `docker compose up -d` |
+| Kod değiştiyse yeniden derleme | `docker compose up -d --build` |
+| Yalnızca imajı derleme | `docker build -t cap-ydp-otomasyon .` |
+
+### Ayarlar (ortam değişkenleri)
+
+| Değişken | Varsayılan | Açıklama |
+|---|---|---|
+| `DATABASE_URL` | compose'daki `db` servisi | PostgreSQL adresi (`postgres://kullanici:sifre@sunucu:5432/veritabani`) |
+| `APP_PORT` | `8080` | Bilgisayardaki port (8080 doluysa: `APP_PORT=8090 docker compose up -d`) |
+| `POSTGRES_PASSWORD` | `cap_yerel_sifre` | Yerel veritabanı şifresi |
+| `SEED_DEMO` | `1` | Boş veritabanına sentetik örnek veri kur (`0` = kurma) |
+| `SHOW_TEST_ACCOUNTS` | `1` | Giriş ekranında test hesaplarını göster (`0` = gizle) |
+| `TRUST_PROXY` | `0` (compose) | HTTPS sonlandıran bir vekil sunucunun (Render vb.) arkasında `1` |
+
+### İmaj hakkında
+
+- İki aşamalı derleme: kod .NET 8 SDK imajında derlenir, son imaja yalnızca ASP.NET çalışma zamanı ve yayın çıktısı girer (kaynak kod ve SDK yoktur).
+- Uygulama konteyner içinde **root olmayan** `app` kullanıcısıyla çalışır.
+- İmajda `/saglik` uç noktasını kullanan `HEALTHCHECK` vardır; compose, veritabanı hazır olmadan uygulamayı başlatmaz.
+- Gizli bilgiler imaja girmez (`appsettings.Local.json`, `.git`, testler ve belgeler `.dockerignore` ile dışlanır).
+
+### Temiz ortam testi
+
+Her `git push` sonrasında GitHub Actions **sıfırdan açılan bir Ubuntu makinesinde** (önceden imaj, veritabanı ya da .NET kurulu değil) şu adımları uygular ve sonucu kaydeder (`ci/build-test.yml`):
+
+1. `docker compose build` ile imajı derler,
+2. `docker compose up -d` ile uygulama + PostgreSQL'i başlatır ve konteynerin **healthy** olmasını bekler,
+3. tüm otomatik testleri (duman, iş akışı ve sızma, yönetim, protokol/form) konteynerde çalışan uygulamaya karşı koşar,
+4. `docker compose down -v` ile veritabanını silip sıfırdan kurulumu tekrar dener,
+5. imajı `ghcr.io`'ya yayınlar ve oturum açmadan indirilebildiğini kontrol eder.
+
+### Sorun giderme
+
+| Belirti | Çözüm |
+|---|---|
+| `port is already allocated` | 8080 kullanımda: `APP_PORT=8090 docker compose up -d` (PowerShell: `$env:APP_PORT=8090; docker compose up -d`) → http://localhost:8090 |
+| Sayfa açılmıyor | `docker compose ps` ile `app` **healthy** mi bakın; değilse `docker compose logs app` |
+| "Veritabanına bağlanılamadı" | `docker compose logs db`; gerekirse `docker compose down -v && docker compose up -d` |
+| Windows'ta Docker başlamıyor | Docker Desktop açık olmalı ve WSL 2 etkin olmalı (Docker Desktop kurulumu bunu ister) |
+
+## Docker olmadan çalıştırma (geliştirme)
 
 1. **.NET 8 SDK** kurun: https://dotnet.microsoft.com/download/dotnet/8.0 (Visual Studio 2022 kuruluysa zaten vardır).
 2. Bir PostgreSQL veritabanı gösterin (en kolayı ücretsiz **Neon**, ayrıntı: [`docs/KURULUM_VE_CANLIYA_ALMA.md`](docs/KURULUM_VE_CANLIYA_ALMA.md)):
-   proje klasöründe `appsettings.Local.json` oluşturup (Git'e gönderilmez) `ConnectionStrings:Default` alanına Neon adresini yazın
+   proje klasöründe `appsettings.Local.json` oluşturup (Git'e gönderilmez) `ConnectionStrings:Default` alanına adresi yazın
    (`postgresql://...` biçimi de kabul edilir) **veya** `DATABASE_URL` ortam değişkeni tanımlayın.
-3. Çalıştırın:
-   - Visual Studio: `CapYdp.csproj` dosyasını açın → **F5**
-   - Komut satırı: `dotnet run` → http://localhost:5080
-   - Docker (PostgreSQL dahil): `docker compose up --build` → http://localhost:8080
+3. Çalıştırın: Visual Studio'da `CapYdp.csproj` → **F5**, ya da komut satırında `dotnet run` → http://localhost:5080
+
+**Canlı sürüm:** https://furkancanis-cap-ydp-otomasyon-net.onrender.com (aynı Docker imajıyla Render üzerinde çalışır)
 
 ## Test hesapları
 
@@ -49,13 +127,15 @@ Data/migrations/           Numaralı şema göçleri (bir kez, sırayla, kilitli
 Data/Seeder.cs             Sentetik örnek veri
 wwwroot/assets/            CSS, JS
 tests/                     smoke.py, security_and_flow.py (45), admin_flow.py (17), protocol_flow.py (18)
-ci/build-test.yml          GitHub Actions iş akışı (her push'ta derleme + PostgreSQL ile tüm testler)
+Dockerfile                 İki aşamalı üretim imajı (root olmayan kullanıcı, sağlık kontrolü)
+docker-compose.yml         Uygulama + PostgreSQL tek komutla
+ci/build-test.yml          GitHub Actions: temiz makinede Docker derleme, compose ile çalıştırma, tüm testler, ghcr.io yayını
 docs/                      Tasarım açıklaması, kurulum/canlıya alma, teslim e-postası taslağı
 ```
 
 ## Testler
 ```bash
-dotnet run --urls http://127.0.0.1:8080      # ayrı terminalde
+docker compose up -d --build                 # veya: dotnet run --urls http://127.0.0.1:8080
 python3 tests/smoke.py
 python3 tests/security_and_flow.py
 python3 tests/admin_flow.py

@@ -120,13 +120,13 @@ jobs:
         continue-on-error: true
         run: |
           echo "===== İMAJ YAYINI =====" >> results.txt
-          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin >> results.txt 2>&1 || echo "GIRIS_BASARISIZ" >> results.txt
           docker tag cap-ydp-otomasyon:latest $IMAGE:latest
           docker tag cap-ydp-otomasyon:latest $IMAGE:${GITHUB_SHA::7}
-          if docker push -q $IMAGE:latest && docker push -q $IMAGE:${GITHUB_SHA::7}; then
+          if docker push $IMAGE:latest > push.log 2>&1 && docker push $IMAGE:${GITHUB_SHA::7} >> push.log 2>&1; then
             echo "YAYIN_BASARILI $IMAGE:latest ve :${GITHUB_SHA::7}" >> results.txt
           else
-            echo "YAYIN_BASARISIZ" >> results.txt
+            echo "YAYIN_BASARISIZ" >> results.txt; tail -n 8 push.log >> results.txt
           fi
           docker logout ghcr.io
           docker rmi -f $IMAGE:latest >/dev/null 2>&1 || true
