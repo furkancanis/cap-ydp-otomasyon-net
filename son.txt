@@ -117,13 +117,19 @@ PASS Kural formunda dayanak alanı
 Yeniden kurulum sonrası sağlık: healthy
 smoke fails: 0
 ===== İMAJ YAYINI =====
-YAYIN_BASARISIZ
-OTURUMSUZ_CEKME_BASARISIZ (paket gizli: GitHub > Packages > Package settings > Change visibility > Public)
+
+WARNING! Your credentials are stored unencrypted in '/home/runner/.docker/config.json'.
+Configure a credential helper to remove this warning. See
+https://docs.docker.com/go/credential-store/
+
+Login Succeeded
+YAYIN_BASARILI ghcr.io/furkancanis/cap-ydp-otomasyon-net:latest ve :206741f
+OTURUMSUZ_CEKME_BASARILI (imaj herkese açık)
 ===== UYGULAMA GÜNLÜĞÜ (son 80 satır) =====
 app-1  | warn: Microsoft.AspNetCore.DataProtection.Repositories.FileSystemXmlRepository[60]
 app-1  |       Storing keys in a directory '/home/app/.aspnet/DataProtection-Keys' that may not be persisted outside of the container. Protected data will be unavailable when container is destroyed. For more information go to https://aka.ms/aspnet/dataprotectionwarning
 app-1  | warn: Microsoft.AspNetCore.DataProtection.KeyManagement.XmlKeyManager[35]
-app-1  |       No XML encryptor configured. Key {29412cbb-e0f6-4cf1-8cd3-39c78da5ca34} may be persisted to storage in unencrypted form.
+app-1  |       No XML encryptor configured. Key {111db7fb-c299-4183-a3b3-fe4c16aef6ec} may be persisted to storage in unencrypted form.
 app-1  | warn: Microsoft.AspNetCore.Hosting.Diagnostics[15]
 app-1  |       Overriding HTTP_PORTS '8080' and HTTPS_PORTS ''. Binding to values defined by URLS instead 'http://0.0.0.0:8080'.
 app-1  | info: Microsoft.Hosting.Lifetime[14]
@@ -135,5 +141,5 @@ app-1  |       Hosting environment: Production
 app-1  | info: Microsoft.Hosting.Lifetime[0]
 app-1  |       Content root path: /app
 ===== ÖZET =====
-commit: 319aba1f101bb9ae5d5a7b2e3f1a0977c5d61ca1
+commit: 206741f50fd01dcea6fe31b9ac2345e3448705fe
 PASS: 80  FAIL: 0
