@@ -9,6 +9,7 @@ Bölüme gelen ÇAP ve YDP öğrencilerinin form/kâğıt üzerinden yapılan ta
 Kapsam dışı (e-postadaki çerçeveye uygun olarak): başvuru değerlendirmesi ve öğrenci seçimi (dekanlık yapar, koordinatör kabul edilen öğrenciyi ekler; sistemde başvuru/seçim ekranı **yoktur**), öğrencinin ana dal dersleri, OBİS entegrasyonu (tasarım buna hazır). Bölüm başkanı yalnızca izler; öğrenci yalnızca kendi verisini görür (sunucu tarafında zorlanır, testlerle doğrulanır).
 
 ## 2. Teknoloji ve mimari
+
 | Katman | Seçim | Gerekçe |
 |---|---|---|
 | Sunucu | C# · ASP.NET Core 8 MVC | Tipli, hızlı, Visual Studio ile kolay geliştirme |
@@ -31,6 +32,7 @@ Tarayıcı ──> Middleware (güvenlik başlıkları, veritabanı oturumu)
 **OBİS'e hazırlık:** Öğrenci kaydı `StudentService.Upsert()` üzerinden yapılır; form, CSV içe aktarma ve ileride OBİS aynı fonksiyonu kullanacaktır. Benzersiz anahtar **öğrenci numarasıdır**; `students.data_source` (manuel/csv/obis) ve `external_ref` alanları dış kaynağı izler. Katalog da CSV ile içe aktarılabilir, öğrenci listesi CSV olarak dışa aktarılabilir.
 
 ## 3. Roller
+
 | Rol | Yetki |
 |---|---|
 | **Koordinatör** | Öğrenci ekler (hesap otomatik açılır), onay/ret, ek belge ister, karta özel not, kural ve ayar yönetimi, düzeltme/iptal, mezuniyet-sertifika-kayıt silme kararı |
@@ -101,6 +103,7 @@ Ders durumları: *planlandı, alındı, geçti, kaldı, muaf, çıkarıldı*. On
 
 ## 6b. Form çıktıları
 Sistemdeki **onaylı** verilerden doldurulan, A4'e yazdırılabilir (tarayıcıdan PDF olarak da kaydedilebilir) resmi formlar:
+
 | Form | Kim alır | Adres |
 |---|---|---|
 | Çift Anadal / Yandal Kabul ve Ders Protokol Formu | Koordinatör, bölüm başkanı, öğrencinin kendisi | `/koordinator/ogrenci/{id}/form/protokol`, `/ogrenci/form/protokol` |
@@ -144,6 +147,7 @@ Yalnızca onaylı kayıtlar hesaba girer. Sonuçlar **uyarıdır**; koordinatör
 - Protokol toplamı (135 AKTS) ile kural sürümündeki "gerekli toplam AKTS" farklı girilirse sistem bunu ayrıca uyarı olarak gösterir.
 
 ## 11. Güvenlik önlemleri
+
 | Tehdit | Önlem |
 |---|---|
 | SQL enjeksiyonu | Tüm sorgular Npgsql parametreli komutları (Dapper); tablo/kolon adları beyaz liste regex'i |
@@ -199,6 +203,7 @@ Bu hesaplar yalnızca bu proje için oluşturulmuş **sentetik** test hesapları
 Yeni öğrenci eklendiğinde geçici şifre üretilir ve ilk girişte değiştirilmesi zorunludur; şifre politikası (en az 10 karakter, yaygın şifre ve ad engeli) bu akışta denenebilir.
 
 ## 14. Docker ile kurulum bilgileri
+
 | Bilgi | Değer |
 |---|---|
 | Kurulum komutu | `docker compose up -d --build` (ayrıntı: README, "Docker ile çalıştırma") |
