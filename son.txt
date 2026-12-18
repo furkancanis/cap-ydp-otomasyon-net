@@ -10,7 +10,7 @@ DOCKER_DERLEME_BASARILI
 Konteyner sağlık durumu: healthy (yaklaşık 9 sn)
 SERVICE   IMAGE                      STATUS
 app       cap-ydp-otomasyon:latest   Up 6 seconds (healthy)
-db        postgres:16                Up 12 seconds (healthy)
+db        postgres:16                Up 11 seconds (healthy)
 {"durum":"ok","veritabani":"pgsql","surum":"2.0.0","platform":".NET 8.0.34"}
 ===== DUMAN TESTİ =====
 smoke fails: 0
@@ -110,8 +110,8 @@ PASS Kural formunda dayanak alanı
  Container cap-ydp-db-1 Stopped 
  Container cap-ydp-db-1 Removing 
  Container cap-ydp-db-1 Removed 
- Network cap-ydp_default Removing 
  Volume cap-ydp_pgdata Removing 
+ Network cap-ydp_default Removing 
  Network cap-ydp_default Removed 
  Volume cap-ydp_pgdata Removed 
 Yeniden kurulum sonrası sağlık: healthy
@@ -123,13 +123,13 @@ Configure a credential helper to remove this warning. See
 https://docs.docker.com/go/credential-store/
 
 Login Succeeded
-YAYIN_BASARILI ghcr.io/furkancanis/cap-ydp-otomasyon-net:latest ve :a5c9ec7
+YAYIN_BASARILI ghcr.io/furkancanis/cap-ydp-otomasyon-net:latest ve :9b1e3d7
 OTURUMSUZ_CEKME_BASARILI (imaj herkese açık)
 ===== UYGULAMA GÜNLÜĞÜ (son 80 satır) =====
 app-1  | warn: Microsoft.AspNetCore.DataProtection.Repositories.FileSystemXmlRepository[60]
 app-1  |       Storing keys in a directory '/home/app/.aspnet/DataProtection-Keys' that may not be persisted outside of the container. Protected data will be unavailable when container is destroyed. For more information go to https://aka.ms/aspnet/dataprotectionwarning
 app-1  | warn: Microsoft.AspNetCore.DataProtection.KeyManagement.XmlKeyManager[35]
-app-1  |       No XML encryptor configured. Key {91f82690-083a-4acd-971e-fc77a72a547e} may be persisted to storage in unencrypted form.
+app-1  |       No XML encryptor configured. Key {509e5e0f-2881-406f-ac7f-d6335b093f53} may be persisted to storage in unencrypted form.
 app-1  | warn: Microsoft.AspNetCore.Hosting.Diagnostics[15]
 app-1  |       Overriding HTTP_PORTS '8080' and HTTPS_PORTS ''. Binding to values defined by URLS instead 'http://0.0.0.0:8080'.
 app-1  | info: Microsoft.Hosting.Lifetime[14]
@@ -141,5 +141,5 @@ app-1  |       Hosting environment: Production
 app-1  | info: Microsoft.Hosting.Lifetime[0]
 app-1  |       Content root path: /app
 ===== ÖZET =====
-commit: a5c9ec77d95637dc952c824f8dbda19f8c25508a
+commit: 9b1e3d7f02975ecdd3c62516b067e4c82c2951f6
 PASS: 80  FAIL: 0
