@@ -123,13 +123,13 @@ Configure a credential helper to remove this warning. See
 https://docs.docker.com/go/credential-store/
 
 Login Succeeded
-YAYIN_BASARILI ghcr.io/furkancanis/cap-ydp-otomasyon-net:latest ve :9b1e3d7
+YAYIN_BASARILI ghcr.io/furkancanis/cap-ydp-otomasyon-net:latest ve :e630bec
 OTURUMSUZ_CEKME_BASARILI (imaj herkese açık)
 ===== UYGULAMA GÜNLÜĞÜ (son 80 satır) =====
 app-1  | warn: Microsoft.AspNetCore.DataProtection.Repositories.FileSystemXmlRepository[60]
 app-1  |       Storing keys in a directory '/home/app/.aspnet/DataProtection-Keys' that may not be persisted outside of the container. Protected data will be unavailable when container is destroyed. For more information go to https://aka.ms/aspnet/dataprotectionwarning
 app-1  | warn: Microsoft.AspNetCore.DataProtection.KeyManagement.XmlKeyManager[35]
-app-1  |       No XML encryptor configured. Key {509e5e0f-2881-406f-ac7f-d6335b093f53} may be persisted to storage in unencrypted form.
+app-1  |       No XML encryptor configured. Key {7f91cec8-119f-4c95-9809-4d80020e3e3c} may be persisted to storage in unencrypted form.
 app-1  | warn: Microsoft.AspNetCore.Hosting.Diagnostics[15]
 app-1  |       Overriding HTTP_PORTS '8080' and HTTPS_PORTS ''. Binding to values defined by URLS instead 'http://0.0.0.0:8080'.
 app-1  | info: Microsoft.Hosting.Lifetime[14]
@@ -141,5 +141,5 @@ app-1  |       Hosting environment: Production
 app-1  | info: Microsoft.Hosting.Lifetime[0]
 app-1  |       Content root path: /app
 ===== ÖZET =====
-commit: 9b1e3d7f02975ecdd3c62516b067e4c82c2951f6
+commit: e630bec9f0f2bde9268a7861882e579f2f1ca7b8
 PASS: 80  FAIL: 0
