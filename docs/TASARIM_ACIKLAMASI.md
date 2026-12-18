@@ -1,7 +1,7 @@
 # ÇAP / YDP Öğrenci Takip Otomasyonu — Tasarım Açıklaması
 
 **Hazırlayan:** Furkan Caniş · Selçuk Üniversitesi Bilgisayar Mühendisliği 4. sınıf
-**Ders:** Bilgisayar Mühendisliği Uygulamaları · **Sürüm:** 2.0 (final teslimi, Aralık 2026) · **Platform:** C# / ASP.NET Core 8
+**Ders:** Bilgisayar Mühendisliği Uygulamaları · **Sürüm:** 2.1 (final teslimi, Aralık 2026) · **Platform:** C# / ASP.NET Core 8
 
 ## 1. Amaç ve kapsam
 Bölüme gelen ÇAP ve YDP öğrencilerinin form/kâğıt üzerinden yapılan takibini tek bir web uygulamasına taşır: alınacak dersler, hangi dersin hangi dönemde alındığı/geçildiği, belgeler, yazışmalar, yönerge kurallarına uygunluk ve mezuniyete/sertifikaya yakınlık.
@@ -39,8 +39,40 @@ Tarayıcı ──> Middleware (güvenlik başlıkları, veritabanı oturumu)
 
 Hesapları yalnızca koordinatör açar; öğrenci kaydı yoktur. Kullanıcı adı = öğrenci no; ilk girişte geçici şifre değiştirilmek zorundadır.
 
-## 4. Veri modeli (özet)
-`students` · `users` · `terms` (akademik dönem) · `courses` (katalog) · `student_courses` (öğrencinin alacağı ders listesi/protokol) · `enrollments` (**her deneme ayrı satır**: dönem, durum, not, geçtiği dönem, onay durumu) · `grade_submissions` (dönem sonu not girişleri, transkripte bağlı) · `documents` + `document_blobs` (sürümlü belge arşivi) · `document_requests` · `messages` · `notifications` · `coordinator_notes` · `gano_records` (kaynağıyla) · `course_requests` (katalog dışı ders talebi) · `protocols` · `protocol_items` · `protocol_footnotes` (sürümlü ders protokolü, seçmeli yuvaları ve dipnotlar) · `student_exemptions` (dipnot muafiyetleri) · `rule_sets` (sürümlü yönerge kuralları ve her kuralın **yönerge maddesi**) · `rule_checks` (kontrol anlık görüntüleri) · `decisions` · `audit_log` · `settings` · `sessions` · `login_attempts`.
+## 4. Veritabanı tasarımı ve veri modeli
+PostgreSQL 16 üzerinde **28 tablo** vardır. Şema `Data/schema.sql` dosyasında, sonraki değişiklikler numaralı göçlerle (`Data/migrations/0002_…sql`) tanımlıdır; uygulama açılışta eksik göçleri bir kez, sırayla ve kilitli olarak uygular. Tüm birincil anahtarlar `BIGSERIAL id`'dir; ilişkiler yabancı anahtarlarla korunur.
+
+![Veri modeli: öğrenci merkezli ana ilişkiler](veri-modeli.svg)
+
+| Grup | Tablo | Ne tutar | Başlıca ilişkiler |
+|---|---|---|---|
+| Kimlik ve dönem | `terms` | Akademik dönemler (yıl + Güz/Bahar/Yaz, tekil) | — |
+| | `students` | Öğrenci, program (ÇAP/YDP), kabul dönemi, ana dal, durum, bağlı protokol sürümü | `terms`, `protocols` |
+| | `users` | Giriş hesabı, rol, şifre özeti; öğrenci hesabı öğrenciye bağlı | `students` |
+| | `sessions`, `login_attempts` | Oturumlar; hatalı giriş sayımı (kilit ve oran sınırı) | — |
+| Ders takibi | `courses` | Ders kataloğu (kod, ad, AKTS, yarıyıl, kategori, kapsam) | — |
+| | `student_courses` | Öğrencinin alacağı ders listesi; protokol kalemine bağlantı | `students`, `courses`, `protocol_items` |
+| | `enrollments` | **Her deneme ayrı satır**: dönem, durum, harf notu, onay durumu, geriye dönük işareti | `students`, `courses`, `terms` |
+| | `grade_submissions` | Dönem sonu not bildirimi, bağlı transkript | `enrollments`, `documents`, `terms` |
+| | `course_requests` | Katalog dışı ders talebi | `students`, `courses` |
+| | `gano_records` | Dönemlik ana dal GANO, kaynağıyla | `students`, `terms` |
+| Protokol | `protocols` | Sürümlü ders protokolü (taslak / yürürlükte / arşiv; kod + sürüm tekil) | — |
+| | `protocol_items` | Protokol kalemi: belirli ders ya da teknik seçmeli yuvası | `protocols`, `courses` |
+| | `protocol_footnotes` | Dipnot: ana dal dersi → muaf sayılan ders | `protocols`, `protocol_items`, `courses` |
+| | `student_exemptions` | Öğrenciye uygulanan dipnot muafiyeti (iptal edilebilir) | `students`, `protocol_footnotes`, `enrollments`, `documents` |
+| Belge ve iletişim | `documents` | Belge kaydı, tür, dönem, durum; önceki sürüme bağlantı | `students`, `terms`, `documents` |
+| | `document_blobs` | Dosya içeriği ve SHA-256 özeti (değiştirilemez) | `documents` |
+| | `document_requests` | Koordinatörün son tarihli ek belge isteği | `students`, `documents` |
+| | `messages` | Kalıcı yazışma ve ekleri | `students`, `users`, `documents` |
+| | `notifications` | Bildirim zili | `users` |
+| | `coordinator_notes` | Öğrenci kartına tarihli notlar | `students`, `users` |
+| Kural ve denetim | `rule_sets` | Sürümlü kural değerleri (JSON) ve her kuralın yönerge maddesi (program + sürüm tekil) | — |
+| | `rule_checks` | Kural kontrolünün o anki sonucu (değiştirilemez) | `students`, `rule_sets` |
+| | `decisions` | Mezuniyet, sertifika, kayıt silme kararları | `students`, `terms`, `documents` |
+| | `audit_log` | İşlem kaydı: kim, ne zaman, ne, eski/yeni değer, gerekçe (değiştirilemez) | — |
+| | `settings`, `schema_version` | Sistem ayarları; uygulanmış göçler | — |
+
+**Bütünlük kuralları (veritabanı düzeyinde):** 24 iş tablosunda `DELETE` ve `TRUNCATE` tetikleyicilerle reddedilir; `audit_log`, `rule_checks` ve `document_blobs` tablolarında `UPDATE` de reddedilir. Kayıtlar silinmek yerine durum alanıyla (onay bekliyor, onaylandı, reddedildi, iptal) yönetilir.
 
 Ders durumları: *planlandı, alındı, geçti, kaldı, muaf, çıkarıldı*. Onay durumları: *onay bekliyor, onaylandı, reddedildi, iptal*.
 
@@ -151,7 +183,65 @@ Derleme: 0 hata, 0 uyarı. **Toplam: 80 test geçti, 0 başarısız.** Docker il
 
 **Sızma testleri:** CSRF'siz POST (419), SQLi ile giriş ve aramada SQLi, IDOR (başka öğrencinin belgesi ve formu), öğrencinin koordinatör sayfası/işlemleri (403), bölüm başkanının değişiklik denemesi (403, protokolü yürürlüğe alma dahil), girişsiz erişim, `.pdf` uzantılı sunucu betiği, çift uzantı, `.exe`, JavaScript gömülü PDF, yarım/bozuk PDF ve PNG, boyut aşımı, mesajda `<script>` (XSS), güvenlik başlıkları (CSP, X-Frame-Options, nosniff), çerez bayrakları, session fixation, kaba kuvvet kilidi, açık yönlendirme, silme uç noktası olmaması. Veritabanı düzeyinde `DELETE` ve `UPDATE audit_log` denemeleri tetikleyicilerce reddedilir.
 
-## 13. Bilinen sınırlamalar / sonraki adımlar
+## 13. Test hesapları ve senaryoları
+Bu hesaplar yalnızca bu proje için oluşturulmuş **sentetik** test hesaplarıdır; canlı uygulamada ve Docker ile yerel kurulumda aynıdır (boş veritabanına ilk açılışta otomatik kurulur).
+
+| Rol | Kullanıcı adı | Şifre | Kapsadığı senaryo |
+|---|---|---|---|
+| Koordinatör | `koordinator` | `Lacivert-Kd#4729` | Tüm yönetim: öğrenci ekleme/CSV, onay-ret-düzeltme-iptal, kurallar, protokol sürümleri, kararlar, formlar |
+| Bölüm Başkanı | `baskan` | `Lacivert-Bb#5831` | Salt okunur izleme: tüm kartlar ve işlem kaydı; değişiklik denemeleri 403 |
+| Öğrenci 1 — ÇAP | `222101001` (Elif Kaya) | `Lacivert-Og#6943` | İlerlemiş öğrenci: geriye dönük kayıtlar, bir dersi ikinci denemede geçmiş, seçmeli yuvaları dolu; **onay bekleyen** 2 dönem dersi ve ders kayıt formu; mesajlaşma |
+| Öğrenci 2 — ÇAP | `232101002` (Mehmet Demir) | `Lacivert-Og#6943` | Yeni kabul: ders listesi **onay bekliyor**; katalog dışı ders talebi (dipnot 1) |
+| Öğrenci 3 — YDP | `222101003` (Zeynep Arslan) | `Lacivert-Og#6943` | Uçtan uca normal akış: ders girişi → onay → transkript → not bildirimi → not onayı |
+| Öğrenci 4 — YDP | `212101004` (Can Öztürk) | `Lacivert-Og#6943` | **Kritik kural uyarıları**: ana dal GANO 2,30 altı, ders almama; ek belge isteği, koordinatör mesajı |
+| Öğrenci 5 — ÇAP | `222101005` (Ayşe Yıldız) | `Lacivert-Og#6943` | GANO bir kez 2,72 altına düşmüş (**uyarı**); dipnot muafiyeti belgesi; onay bekleyen ders |
+
+Yeni öğrenci eklendiğinde geçici şifre üretilir ve ilk girişte değiştirilmesi zorunludur; şifre politikası (en az 10 karakter, yaygın şifre ve ad engeli) bu akışta denenebilir.
+
+## 14. Docker ile kurulum bilgileri
+| Bilgi | Değer |
+|---|---|
+| Kurulum komutu | `docker compose up -d --build` (ayrıntı: README, "Docker ile çalıştırma") |
+| Hazır imaj | `ghcr.io/furkancanis/cap-ydp-otomasyon-net:latest` (herkese açık) |
+| Servisler | `app` (ASP.NET Core 8 uygulaması), `db` (`postgres:16`) |
+| Portlar | `8080` → uygulama (http://localhost:8080; `APP_PORT` ile değiştirilebilir). PostgreSQL `5432` yalnızca compose ağının içinde, dışarıya açılmaz |
+| Kalıcı veri | `pgdata` Docker birimi (`docker compose down -v` ile sıfırlanır) |
+| İmaj | İki aşamalı (SDK'da derleme, ASP.NET çalışma zamanında çalışma), 328 MB, root olmayan kullanıcı, `/saglik` sağlık kontrolü |
+| Test edilen ortam | GitHub Actions, Ubuntu 26.04.1 LTS, Docker Engine 29.4.2, Docker Compose v5.1.3 (her güncellemede sıfırdan) |
+| Gerekenler | Docker Desktop (Windows/macOS, WSL 2 ile) veya Docker Engine + Compose v2 eklentisi (Linux) |
+| Yerel test hesapları | Bölüm 13'teki hesapların aynısı |
+
+## 15. Gereksinimlerin karşılanması
+Aşağıdaki tablo, ara değerlendirme sonrası iletilen maddeleri ve Docker isteğini, sistemde nasıl karşılandığı ve nasıl doğrulanabileceğiyle eşler.
+
+| # | Gereksinim | Nasıl karşılandı | Nerede görülür / doğrulama |
+|---|---|---|---|
+| 1 | Çerçeveye uyum: başvuru/seçim yok; bölüm başkanı salt okunur; öğrenci yalnızca kendi verisi | Başvuru ekranı yok, öğrenciyi koordinatör ekler. Başkanın her POST isteği sunucuda 403. Öğrenci kimliği oturumdan alınır | Rol menüleri; `smoke.py` (403 kontrolleri), `security_and_flow.py` (IDOR) |
+| 2 | Sayısal kurallar koda gömülü değil, koordinatör düzenler | `rule_sets` sürümlü JSON; "Yönerge Kuralları" ekranından yeni sürüm | Koordinatör → Yönerge Kuralları; `admin_flow.py` |
+| 2 | Her sürüm yönerge maddesiyle saklanır | Her kural değerinin maddesi `rule_sets.refs`'te, sürümle birlikte | Kural ekranındaki "Dayanak" sütunu; `protocol_flow.py` |
+| 2 | Geçmiş kontroller yeniden yazılmaz | Her kontrol `rule_checks`'e kural sürümüyle yazılır; UPDATE tetikleyiciyle engelli | Öğrenci kartı → Kural Kontrolleri |
+| 2 | Değerler yönerge ve son protokolle uyumlu; çelişkiler bildirildi | Bölüm 10 tablosu; ÇAP md. 9/e çelişkisi e-postayla bildirildi, uygulanan yorum belgelendi | Bölüm 10 |
+| 3 | Protokol ders listesi, seçmeli yuvaları, dipnot muafiyetleri | EEM→BM protokolü (135 AKTS: 20 ders, 8 yuva, 8 dipnot) sürümlü; yuvaya otomatik yerleşme; gerekçeli muafiyet | Öğrenci kartı → Protokol; Ders Protokolleri; `protocol_flow.py` |
+| 3 | Her deneme ayrı; tamamlanan/kalan ders ve AKTS | `enrollments` her deneme bir satır; protokol tablosunda geçtiği dönem ve deneme sayısı | Ders Geçmişi, Protokol sekmeleri; öğrencinin Derslerim sayfası |
+| 3 | Koordinatör gerekçeyle ders ekler/çıkarır, kataloğu düzenler | Ders listesi değişikliği gerekçe zorunlu; katalog ekle/güncelle/pasife al, CSV | Ders Listesi sekmesi, Ders Kataloğu; `admin_flow.py` |
+| 4 | Onay bekliyor → onaylandı ve kilit; ret, düzeltme, iptal gerekçeli; silme yok | Durum makinesi (Bölüm 5); silme uç noktası yok, veritabanı tetikleyicileri | Not Onayları, Ders Geçmişi; `security_and_flow.py` |
+| 4 | İşlem kaydı: kim, ne zaman, ne, eski/yeni; değiştirilemez; başkan görür | `audit_log` UPDATE/DELETE engelli; Türkçe alan adlarıyla gösterim | İşlem Kaydı sayfası, kart → İşlem Geçmişi |
+| 4 | Geriye dönük giriş ve toplu CSV | Geriye dönük kayıt; öğrenci, katalog ve ders/not CSV içe aktarma (çift kayıt koruması) | Öğrenci Ekle / İçe Aktar; `admin_flow.py` |
+| 5 | Belge sürümleri, arşiv, ek belge isteği, dönem sonu transkript zorunluluğu | Sürümlü belge, son tarihli istek, transkript olmadan not gönderilemez | Belgeler sekmesi; `security_and_flow.py` |
+| 5 | Dosya tür/boyut/zararlı içerik kontrolü, yetkili erişim | Uzantı–içerik eşleşmesi, çift uzantı, JavaScript'li ve bozuk PDF reddi, boyut sınırı; indirme yetki kontrollü | `security_and_flow.py` (dosya testleri, IDOR) |
+| 5 | Kalıcı mesajlar, ekler, bildirimler | Silinmeyen mesajlar, dosya eki, bildirim zili | Mesajlar sekmesi |
+| 6 | Mezuniyet, sertifika, kayıt silme kararları; sistem uyarır, koordinatör karar verir | Kural uyarısı + gerekçeli, karar sayılı karar kaydı | Kararlar sekmesi; `admin_flow.py` |
+| 6 | Form çıktıları (FORM01 vb.) | Kabul ve Ders Protokol Formu, Ders Kayıt Formu (FORM01), Özel Şartlı Muafiyet Formu, karar tutanağı | Kart → Protokol/Ders Listesi/Kararlar; `protocol_flow.py` |
+| 7 | Sunucu tarafı yetkilendirme, "erişim yok" yanıtı | Rol filtresi her istekte; 403 sayfası | `smoke.py`, `security_and_flow.py` |
+| 7 | CSRF, hesap kilidi / oran sınırı | Her formda belirteç (419); 5 hatada 15 dk kilit, IP başına sınır | `security_and_flow.py` |
+| 7 | Güçlü ve yaygın olmayan şifreler | En az 10 karakter, 3 karakter türü, yaygın şifre listesi, ad/kullanıcı adı ve dizi engeli | `security_and_flow.py` |
+| 7 | Yükleme kontrolleri, ayrıntı sızdırmama; sızma testleri belgede | Bölüm 11 ve 12 | Bölüm 12 |
+| 8 | Kurumsal kimlik; ham hata, İngilizce, teknik kod, yer tutucu yok; boş durumlar ve mobil | Lacivert-sarı tema ve logo; Türkçe hata sayfaları ve alan adları; boş durum mesajları; 375 px'e kadar mobil | `smoke.py` (hata/İngilizce metin taraması) |
+| 9 | README, tasarım belgesi, kurulum adımları | `README.md`, bu belge, `docs/KURULUM_VE_CANLIYA_ALMA.md` | Depo |
+| 9 | Test hesapları çalışır; kaynak kod erişilebilir; canlı uygulama kararlı | Bölüm 13; GitHub deposu herkese açık; canlı sürüm 2.0.0 | Canlı adres, depo |
+| 10 | Docker imajı, temiz ortamda kurulum testi, README'de Docker adımları | İki aşamalı imaj + compose; her güncellemede temiz makinede kurulum ve 80 test; README "Docker ile çalıştırma" | Bölüm 12 ve 14; `ci/build-test.yml` |
+
+## 16. Bilinen sınırlamalar / sonraki adımlar
 - Bildirimler uygulama içidir; e-posta (SMTP) bildirimi sonraki sürümde.
 - OBİS bağlantısı yok (tasarım hazır: tek giriş noktası + CSV).
 - Dosyalar veritabanında tutulur; büyük ölçekte nesne depolamaya (S3) taşınabilir.

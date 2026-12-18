@@ -38,6 +38,18 @@ docker run -d --name capapp --network capnet -p 8080:8080 -e DATABASE_URL=postgr
 
 Uygulama veritabanı hazır olana kadar 60 saniyeye kadar bekler; ardından http://localhost:8080 adresinden açılır.
 
+### Docker bilgileri
+
+| Bilgi | Değer |
+|---|---|
+| Servisler | `app` (uygulama), `db` (`postgres:16`) |
+| Portlar | **8080** → uygulama (http://localhost:8080). PostgreSQL 5432 yalnızca compose ağının içindedir, dışarı açılmaz |
+| Kalıcı veri | `pgdata` birimi |
+| İmaj | `cap-ydp-otomasyon:latest` (yerel) / `ghcr.io/furkancanis/cap-ydp-otomasyon-net:latest` (hazır), 328 MB |
+| Test edilen ortam | Ubuntu 26.04.1 LTS (GitHub Actions), Docker Engine 29.4.2, Docker Compose v5.1.3 |
+| Gerekli | Docker Compose v2 (`docker compose` komutu); Windows'ta WSL 2 ile Docker Desktop |
+| Yerel test hesapları | Aşağıdaki "Test hesapları" tablosundaki hesapların aynısı |
+
 ### Sık kullanılan komutlar
 
 | İşlem | Komut |
@@ -98,15 +110,17 @@ Her `git push` sonrasında GitHub Actions **sıfırdan açılan bir Ubuntu makin
 
 ## Test hesapları
 
-| Rol | Kullanıcı adı | Şifre |
-|---|---|---|
-| Koordinatör | `koordinator` | `Lacivert-Kd#4729` |
-| Bölüm Başkanı (salt okunur) | `baskan` | `Lacivert-Bb#5831` |
-| Öğrenci — ÇAP, ilerlemiş | `222101001` | `Lacivert-Og#6943` |
-| Öğrenci — ÇAP, yeni kabul | `232101002` | `Lacivert-Og#6943` |
-| Öğrenci — YDP | `222101003` | `Lacivert-Og#6943` |
-| Öğrenci — YDP, kritik uyarılı | `212101004` | `Lacivert-Og#6943` |
-| Öğrenci — ÇAP, GANO uyarılı | `222101005` | `Lacivert-Og#6943` |
+Yalnızca bu proje için oluşturulmuş **sentetik** hesaplardır. Canlı sürümde ve Docker ile yerel kurulumda aynıdır (boş veritabanına ilk açılışta otomatik kurulur).
+
+| Rol | Kullanıcı adı | Şifre | Senaryo |
+|---|---|---|---|
+| Koordinatör | `koordinator` | `Lacivert-Kd#4729` | Tüm yönetim işlemleri |
+| Bölüm Başkanı (salt okunur) | `baskan` | `Lacivert-Bb#5831` | Yalnızca izleme; değişiklik denemeleri 403 |
+| Öğrenci — ÇAP, ilerlemiş | `222101001` | `Lacivert-Og#6943` | Geriye dönük kayıtlar, ikinci denemede geçilen ders, onay bekleyen dersler, mesajlaşma |
+| Öğrenci — ÇAP, yeni kabul | `232101002` | `Lacivert-Og#6943` | Onay bekleyen ders listesi, katalog dışı ders talebi |
+| Öğrenci — YDP, normal akış | `222101003` | `Lacivert-Og#6943` | Ders → onay → transkript → not → onay |
+| Öğrenci — YDP, kritik uyarılı | `212101004` | `Lacivert-Og#6943` | GANO 2,30 altı, ders almama uyarısı, ek belge isteği |
+| Öğrenci — ÇAP, GANO uyarılı | `222101005` | `Lacivert-Og#6943` | GANO bir kez 2,72 altı, dipnot muafiyet belgesi |
 
 ## Proje yapısı
 

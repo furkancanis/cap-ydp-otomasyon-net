@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1460 1010" width="1460" height="1010" font-family="Fira Sans, Segoe UI, Arial, sans-serif" xmlns:c2pa="http://c2pa.org/manifest">
+<rect width="1460" height="1010" fill="#F6F8FB"/>
+<line x1="730" y1="400" x2="730" y2="110" stroke="#8FA3C4" stroke-width="2"/>
+<line x1="730" y1="400" x2="400" y2="110" stroke="#8FA3C4" stroke-width="2"/>
+<line x1="730" y1="400" x2="400" y2="230" stroke="#8FA3C4" stroke-width="2"/>
+<line x1="730" y1="400" x2="400" y2="350" stroke="#8FA3C4" stroke-width="2"/>
+<line x1="730" y1="400" x2="400" y2="470" stroke="#8FA3C4" stroke-width="2"/>
+<line x1="730" y1="400" x2="400" y2="590" stroke="#8FA3C4" stroke-width="2"/>
+<line x1="730" y1="400" x2="400" y2="710" stroke="#8FA3C4" stroke-width="2"/>
+<line x1="730" y1="400" x2="1060" y2="110" stroke="#8FA3C4" stroke-width="2"/>
+<line x1="730" y1="400" x2="1060" y2="230" stroke="#8FA3C4" stroke-width="2"/>
+<line x1="730" y1="400" x2="1060" y2="350" stroke="#8FA3C4" stroke-width="2"/>
+<line x1="730" y1="400" x2="1060" y2="470" stroke="#8FA3C4" stroke-width="2"/>
+<line x1="730" y1="400" x2="1060" y2="590" stroke="#8FA3C4" stroke-width="2"/>
+<line x1="730" y1="400" x2="730" y2="620" stroke="#8FA3C4" stroke-width="2"/>
+<line x1="400" y1="110" x2="130" y2="110" stroke="#8FA3C4" stroke-width="2"/>
+<line x1="400" y1="350" x2="130" y2="350" stroke="#8FA3C4" stroke-width="2"/>
+<line x1="1060" y1="230" x2="1330" y2="290" stroke="#8FA3C4" stroke-width="2"/>
+<line x1="1060" y1="350" x2="1330" y2="290" stroke="#8FA3C4" stroke-width="2"/>
+<line x1="1060" y1="350" x2="1330" y2="410" stroke="#8FA3C4" stroke-width="2"/>
+<line x1="1060" y1="590" x2="1330" y2="590" stroke="#8FA3C4" stroke-width="2"/>
+<line x1="1330" y1="590" x2="1330" y2="710" stroke="#8FA3C4" stroke-width="2"/>
+<line x1="1330" y1="710" x2="1330" y2="830" stroke="#8FA3C4" stroke-width="2"/>
+<line x1="730" y1="620" x2="730" y2="750" stroke="#8FA3C4" stroke-width="2"/>
+<rect x="615.0" y="368.0" width="230" height="64" rx="10" fill="#1C458B"/>
+<text x="730" y="407" font-size="22" font-weight="700" fill="#FFFFFF" text-anchor="middle" font-family="Consolas, monospace">students</text>
+<rect x="615.0" y="84.0" width="230" height="52" rx="8" fill="#FFFFFF" stroke="#1C458B" stroke-width="2"/>
+<rect x="615.0" y="84.0" width="8" height="52" rx="3" fill="#1C458B"/>
+<text x="734" y="117" font-size="19" fill="#0F2347" text-anchor="middle" font-family="Consolas, monospace">terms</text>
+<rect x="285.0" y="84.0" width="230" height="52" rx="8" fill="#FFFFFF" stroke="#1C458B" stroke-width="2"/>
+<rect x="285.0" y="84.0" width="8" height="52" rx="3" fill="#1C458B"/>
+<text x="404" y="117" font-size="19" fill="#0F2347" text-anchor="middle" font-family="Consolas, monospace">users</text>
+<rect x="15.0" y="84.0" width="230" height="52" rx="8" fill="#FFFFFF" stroke="#6B4FA0" stroke-width="2"/>
+<rect x="15.0" y="84.0" width="8" height="52" rx="3" fill="#6B4FA0"/>
+<text x="134" y="117" font-size="19" fill="#0F2347" text-anchor="middle" font-family="Consolas, monospace">notifications</text>
+<rect x="285.0" y="204.0" width="230" height="52" rx="8" fill="#FFFFFF" stroke="#6B4FA0" stroke-width="2"/>
+<rect x="285.0" y="204.0" width="8" height="52" rx="3" fill="#6B4FA0"/>
+<text x="404" y="237" font-size="19" fill="#0F2347" text-anchor="middle" font-family="Consolas, monospace">messages</text>
+<rect x="285.0" y="324.0" width="230" height="52" rx="8" fill="#FFFFFF" stroke="#6B4FA0" stroke-width="2"/>
+<rect x="285.0" y="324.0" width="8" height="52" rx="3" fill="#6B4FA0"/>
+<text x="404" y="357" font-size="19" fill="#0F2347" text-anchor="middle" font-family="Consolas, monospace">documents</text>
+<rect x="15.0" y="324.0" width="230" height="52" rx="8" fill="#FFFFFF" stroke="#6B4FA0" stroke-width="2"/>
+<rect x="15.0" y="324.0" width="8" height="52" rx="3" fill="#6B4FA0"/>
+<text x="134" y="357" font-size="19" fill="#0F2347" text-anchor="middle" font-family="Consolas, monospace">document_blobs</text>
+<rect x="285.0" y="444.0" width="230" height="52" rx="8" fill="#FFFFFF" stroke="#6B4FA0" stroke-width="2"/>
+<rect x="285.0" y="444.0" width="8" height="52" rx="3" fill="#6B4FA0"/>
+<text x="404" y="477" font-size="19" fill="#0F2347" text-anchor="middle" font-family="Consolas, monospace">document_requests</text>
+<rect x="285.0" y="564.0" width="230" height="52" rx="8" fill="#FFFFFF" stroke="#6B4FA0" stroke-width="2"/>
+<rect x="285.0" y="564.0" width="8" height="52" rx="3" fill="#6B4FA0"/>
+<text x="404" y="597" font-size="19" fill="#0F2347" text-anchor="middle" font-family="Consolas, monospace">coordinator_notes</text>
+<rect x="285.0" y="684.0" width="230" height="52" rx="8" fill="#FFFFFF" stroke="#B4453A" stroke-width="2"/>
+<rect x="285.0" y="684.0" width="8" height="52" rx="3" fill="#B4453A"/>
+<text x="404" y="717" font-size="19" fill="#0F2347" text-anchor="middle" font-family="Consolas, monospace">decisions</text>
+<rect x="945.0" y="84.0" width="230" height="52" rx="8" fill="#FFFFFF" stroke="#C99A00" stroke-width="2"/>
+<rect x="945.0" y="84.0" width="8" height="52" rx="3" fill="#C99A00"/>
+<text x="1064" y="117" font-size="19" fill="#0F2347" text-anchor="middle" font-family="Consolas, monospace">gano_records</text>
+<rect x="945.0" y="204.0" width="230" height="52" rx="8" fill="#FFFFFF" stroke="#C99A00" stroke-width="2"/>
+<rect x="945.0" y="204.0" width="8" height="52" rx="3" fill="#C99A00"/>
+<text x="1064" y="237" font-size="19" fill="#0F2347" text-anchor="middle" font-family="Consolas, monospace">student_courses</text>
+<rect x="945.0" y="324.0" width="230" height="52" rx="8" fill="#FFFFFF" stroke="#C99A00" stroke-width="2"/>
+<rect x="945.0" y="324.0" width="8" height="52" rx="3" fill="#C99A00"/>
+<text x="1064" y="357" font-size="19" fill="#0F2347" text-anchor="middle" font-family="Consolas, monospace">enrollments</text>
+<rect x="945.0" y="444.0" width="230" height="52" rx="8" fill="#FFFFFF" stroke="#C99A00" stroke-width="2"/>
+<rect x="945.0" y="444.0" width="8" height="52" rx="3" fill="#C99A00"/>
+<text x="1064" y="477" font-size="19" fill="#0F2347" text-anchor="middle" font-family="Consolas, monospace">course_requests</text>
+<rect x="945.0" y="564.0" width="230" height="52" rx="8" fill="#FFFFFF" stroke="#2F7D6B" stroke-width="2"/>
+<rect x="945.0" y="564.0" width="8" height="52" rx="3" fill="#2F7D6B"/>
+<text x="1064" y="597" font-size="19" fill="#0F2347" text-anchor="middle" font-family="Consolas, monospace">student_exemptions</text>
+<rect x="1215.0" y="264.0" width="230" height="52" rx="8" fill="#FFFFFF" stroke="#C99A00" stroke-width="2"/>
+<rect x="1215.0" y="264.0" width="8" height="52" rx="3" fill="#C99A00"/>
+<text x="1334" y="297" font-size="19" fill="#0F2347" text-anchor="middle" font-family="Consolas, monospace">courses</text>
+<rect x="1215.0" y="384.0" width="230" height="52" rx="8" fill="#FFFFFF" stroke="#C99A00" stroke-width="2"/>
+<rect x="1215.0" y="384.0" width="8" height="52" rx="3" fill="#C99A00"/>
+<text x="1334" y="417" font-size="19" fill="#0F2347" text-anchor="middle" font-family="Consolas, monospace">grade_submissions</text>
+<rect x="1215.0" y="564.0" width="230" height="52" rx="8" fill="#FFFFFF" stroke="#2F7D6B" stroke-width="2"/>
+<rect x="1215.0" y="564.0" width="8" height="52" rx="3" fill="#2F7D6B"/>
+<text x="1334" y="597" font-size="19" fill="#0F2347" text-anchor="middle" font-family="Consolas, monospace">protocol_footnotes</text>
+<rect x="1215.0" y="684.0" width="230" height="52" rx="8" fill="#FFFFFF" stroke="#2F7D6B" stroke-width="2"/>
+<rect x="1215.0" y="684.0" width="8" height="52" rx="3" fill="#2F7D6B"/>
+<text x="1334" y="717" font-size="19" fill="#0F2347" text-anchor="middle" font-family="Consolas, monospace">protocol_items</text>
+<rect x="1215.0" y="804.0" width="230" height="52" rx="8" fill="#FFFFFF" stroke="#2F7D6B" stroke-width="2"/>
+<rect x="1215.0" y="804.0" width="8" height="52" rx="3" fill="#2F7D6B"/>
+<text x="1334" y="837" font-size="19" fill="#0F2347" text-anchor="middle" font-family="Consolas, monospace">protocols</text>
+<rect x="615.0" y="594.0" width="230" height="52" rx="8" fill="#FFFFFF" stroke="#B4453A" stroke-width="2"/>
+<rect x="615.0" y="594.0" width="8" height="52" rx="3" fill="#B4453A"/>
+<text x="734" y="627" font-size="19" fill="#0F2347" text-anchor="middle" font-family="Consolas, monospace">rule_checks</text>
+<rect x="615.0" y="724.0" width="230" height="52" rx="8" fill="#FFFFFF" stroke="#B4453A" stroke-width="2"/>
+<rect x="615.0" y="724.0" width="8" height="52" rx="3" fill="#B4453A"/>
+<text x="734" y="757" font-size="19" fill="#0F2347" text-anchor="middle" font-family="Consolas, monospace">rule_sets</text>
+<text x="40" y="905" font-size="18" fill="#3E4B63">Çizgiler yabancı anahtar ilişkileridir. Ayrıca: students → protocols (bağlı protokol sürümü), student_courses → protocol_items.</text>
+<rect x="40" y="931" width="18" height="18" rx="3" fill="#1C458B"/><text x="68" y="945" font-size="18" fill="#3E4B63">Kimlik ve dönem</text>
+<rect x="270" y="931" width="18" height="18" rx="3" fill="#C99A00"/><text x="298" y="945" font-size="18" fill="#3E4B63">Ders takibi</text>
+<rect x="500" y="931" width="18" height="18" rx="3" fill="#2F7D6B"/><text x="528" y="945" font-size="18" fill="#3E4B63">Protokol</text>
+<rect x="730" y="931" width="18" height="18" rx="3" fill="#6B4FA0"/><text x="758" y="945" font-size="18" fill="#3E4B63">Belge ve iletişim</text>
+<rect x="960" y="931" width="18" height="18" rx="3" fill="#B4453A"/><text x="988" y="945" font-size="18" fill="#3E4B63">Kural ve denetim</text>
+<text x="40" y="985" font-size="18" fill="#3E4B63">Ayrı tablolar: audit_log, settings, sessions, login_attempts, schema_version</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTowMmQ2MTNiNC01NjBmLTRmYmUtOTdmNi04ZjNkNzA5NDhlYzQAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaJ1gABjUuIvVuNUP0OUrsRkAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDpmNzhkODVlZS04YWI2LTQ3OWItYjI4Ny1kYWI5ODU4ODNmMmVscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoS76yAXKucRW0PiKJoHnp9AAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFgg/SFXb0Wg5VaGF/SXSn8eoHOZE20vNIbOb1cvcWrTCRekZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaO/fgpgv0t1gWFEsr9eH/tQAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIOAVrni5RbpgkJwLRttpOy8qCRV+tY9PZ4oSpNKk/YsrZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GSXpZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjAyZDYxM2I0LTU2MGYtNGZiZS05N2Y2LThmM2Q3MDk0OGVjNC9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjMyMjE5YTJlLTBmYWYtNGViMi05NGQ5LTY2MGY5ZTI3ODI4MnJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCD9IVdvRaDlVoYX9JdKfx6gc5kTbS80hs5vVy9xatMJF6JjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggLA+lOeuhGd6z8Gt7alobq6yBZAuJPYbwIl6Qvvl+F1SiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggmgb4fVrCv6jSoE4AhOZChGkr7LDPTBMkcRY3s/KtZZJ0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQNjbfyx6WIG1vDrsOfFnkd5IUv1A8HTHR4rFsdmgDKyeMWdPyWtenGwBfJAuhYNXe0cvZXlACKmutDSjQ4xeZfk=</c2pa:manifest></metadata></svg>
